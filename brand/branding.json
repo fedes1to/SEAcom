@@ -1,0 +1,23 @@
+{
+  "brand": "SEA Hub",
+  "server_name": "seabuilds.local",
+  "rooms": {
+    "emp": "rooms/emp.png",
+    "fin": "rooms/fin.png",
+    "mkt": "rooms/mkt.png",
+    "tec": "rooms/tec.png",
+    "sos": "rooms/sos.png",
+    "der": "rooms/der.png",
+    "anuncios": "rooms/anuncios.png"
+  },
+  "users": {
+    "hub": "users/hub.png",
+    "admin": "users/admin.png",
+    "emp": "rooms/emp.png",
+    "fin": "rooms/fin.png",
+    "mkt": "rooms/mkt.png",
+    "tec": "rooms/tec.png",
+    "sos": "rooms/sos.png",
+    "der": "rooms/der.png"
+  }
+}

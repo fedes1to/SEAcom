@@ -24,7 +24,28 @@ OWNER="${OWNER:-ubuntu}"
 echo "== 1/6 paquetes"
 export DEBIAN_FRONTEND=noninteractive
 apt-get update -qq
-apt-get install -y -qq docker.io docker-compose-v2 git python3 openssl ca-certificates
+apt-get install -y -qq docker.io git python3 openssl ca-certificates curl || {
+  echo "fallo instalando paquetes"; exit 1; }
+
+# Plugin `docker compose`: si el paquete de la distro no lo trae, se baja el binario.
+if ! docker compose version >/dev/null 2>&1; then
+  apt-get install -y -qq docker-compose-v2 2>/dev/null || true
+fi
+if ! docker compose version >/dev/null 2>&1; then
+  mkdir -p /usr/local/lib/docker/cli-plugins
+  curl -fsSL "https://github.com/docker/compose/releases/latest/download/docker-compose-linux-$(uname -m)" \
+    -o /usr/local/lib/docker/cli-plugins/docker-compose
+  chmod +x /usr/local/lib/docker/cli-plugins/docker-compose
+fi
+
+echo "== 1b/6 swap (si hay menos de 2 GB de RAM)"
+RAM_MB=$(awk '/MemTotal/{print int($2/1024)}' /proc/meminfo)
+if [ "$RAM_MB" -lt 2000 ] && [ ! -f /swapfile ]; then
+  fallocate -l 2G /swapfile || dd if=/dev/zero of=/swapfile bs=1M count=2048
+  chmod 600 /swapfile && mkswap /swapfile >/dev/null && swapon /swapfile
+  grep -q '^/swapfile' /etc/fstab || echo '/swapfile none swap sw 0 0' >> /etc/fstab
+  echo "  swap de 2G activa (RAM detectada: ${RAM_MB} MB)"
+fi
 
 echo "== 2/6 servicio docker"
 systemctl enable --now docker
@@ -73,7 +94,12 @@ COMPOSE_ARGS="-f docker-compose.yml -f deploy/aws.override.yml" ./scripts/up.sh
 echo "== 6/6 seed + systemd"
 set -a; . ./.env; set +a
 python3 scripts/seed.py || echo "  (seed ya aplicado o falló: revisa a mano)"
-install -m 0644 deploy/sea-hub.service deploy/sea-hub-panel.service deploy/sea-hub-gatekeeper.service /etc/systemd/system/
+for unit in sea-hub sea-hub-panel sea-hub-gatekeeper; do
+  sed -e "s|User=ubuntu|User=${OWNER}|g" \
+      -e "s|/opt/sea-hub|${DIR}|g" \
+      "deploy/${unit}.service" > "/etc/systemd/system/${unit}.service"
+done
+chmod 0644 /etc/systemd/system/sea-hub*.service
 systemctl daemon-reload
 systemctl enable --now sea-hub-panel.service sea-hub-gatekeeper.service
 
