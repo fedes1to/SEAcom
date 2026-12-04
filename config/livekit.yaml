@@ -1,0 +1,14 @@
+port: 7880
+
+rtc:
+  tcp_port: 7881
+  port_range_start: 50000
+  port_range_end: 50100
+  # En AWS con Elastic IP: pon true y abre los rangos en el security group.
+  use_external_ip: false
+  # Si hay balanceador delante, LiveKit necesita saber su IP pública.
+  # node_ip: 203.0.113.10
+
+logging:
+  level: info
+  json: false

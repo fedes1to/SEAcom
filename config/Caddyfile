@@ -5,6 +5,11 @@
 		format console
 	}
 
+	# Descubrimiento del homeserver (y foci de MatrixRTC/Element Call).
+	handle /.well-known/matrix/* {
+		reverse_proxy tuwunel:8008
+	}
+
 	# Todo lo que es Matrix va al homeserver.
 	handle /_matrix/* {
 		reverse_proxy tuwunel:8008
@@ -17,6 +22,13 @@
 
 	handle /_tuwunel/* {
 		reverse_proxy tuwunel:8008
+	}
+
+	# SFU de LiveKit (Element Call). El cliente conecta a /livekit/rtc;
+	# se quita el prefijo para que LiveKit lo vea como /rtc.
+	handle /livekit/* {
+		uri strip_prefix /livekit
+		reverse_proxy livekit:7880
 	}
 
 	# El resto es la app de Element.

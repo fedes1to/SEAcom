@@ -26,6 +26,21 @@ services:
       tuwunel:
         condition: service_healthy
 
+
+  # SFU de LiveKit para Element Call (MatrixRTC). Emite y transporta el vídeo;
+  # los tokens los firma el homeserver con la misma api_key/api_secret.
+  livekit:
+    image: livekit/livekit-server:latest
+    restart: unless-stopped
+    command: --config /etc/livekit.yaml
+    environment:
+      LIVEKIT_KEYS: "${LIVEKIT_API_KEY}: ${LIVEKIT_API_SECRET}"
+    volumes:
+      - ./config/livekit.yaml:/etc/livekit.yaml:ro
+    ports:
+      - "7881:7881"                        # RTC sobre TCP (plan B si UDP no pasa)
+      - "50000-50100:50000-50100/udp"      # media UDP
+
   # Única puerta de entrada: /_matrix/* -> homeserver, resto -> Element.
   # Así Element y Matrix viven en el mismo dominio y no hay CORS.
   caddy:

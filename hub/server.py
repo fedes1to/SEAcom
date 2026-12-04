@@ -11,6 +11,7 @@ from __future__ import annotations
 import json
 import pathlib
 import sys
+from urllib.parse import urlsplit
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
@@ -40,10 +41,11 @@ class Handler(BaseHTTPRequestHandler):
 
     # ------------------------------------------------------------------ GET
     def do_GET(self):  # noqa: N802
-        if self.path in ("/", "/index.html"):
+        path = urlsplit(self.path).path
+        if path in ("/", "/index.html"):
             html = (ROOT / "web" / "admin.html").read_bytes()
             return self._send(200, html, "text/html; charset=utf-8")
-        if self.path == "/api/clubs":
+        if path == "/api/clubs":
             try:
                 accounts = core.load_accounts()
             except SystemExit as exc:
@@ -54,13 +56,13 @@ class Handler(BaseHTTPRequestHandler):
                 if key != "anuncios"
             ]
             return self._json(200, {"clubs": clubs})
-        if self.path.startswith("/api/avisos"):
+        if path.startswith("/api/avisos"):
             return self._json(200, {"avisos": core.history()})
         return self._json(404, {"error": "no encontrado"})
 
     # ----------------------------------------------------------------- POST
     def do_POST(self):  # noqa: N802
-        if self.path != "/api/avisos":
+        if urlsplit(self.path).path != "/api/avisos":
             return self._json(404, {"error": "no encontrado"})
         length = int(self.headers.get("Content-Length") or 0)
         try:
