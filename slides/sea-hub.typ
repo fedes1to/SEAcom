@@ -136,7 +136,7 @@
 
 #place(top + left, dx: 110pt, dy: 740pt, {
   text(font: mono, size: 19pt, fill: muted)[
-    VIDEOLAMADAS EN EL MISMO CHAT  ·  ENTRADA CON EL EMAIL DE LA UNIVERSIDAD  ·  MÓVIL Y WEB
+    ELEMENT CALL: VIDEOLAMADAS DENTRO DEL CHAT  ·  ENTRADA CON EL EMAIL DE LA UNIVERSIDAD  ·  MÓVIL Y WEB
   ]
 })
 
@@ -175,15 +175,16 @@
 #place(top + left, dx: 110pt, dy: 250pt, block[
   #text(font: mono, size: 40pt)[Los datos son de SEA.]
   #v(30pt)
-  #text(font: mono, size: 40pt)[Sin cuota por usuario: unos 17 €/mes.]
+  #text(font: mono, size: 40pt)[Y se puede llamar por vídeo sin salir del chat.]
   #v(30pt)
-  #text(font: mono, size: 40pt)[Y se puede tender un puente a WhatsApp.]
+  #text(font: mono, size: 40pt)[Mañana, un puente a WhatsApp si hace falta.]
 ])
 
 #place(top + left, dx: 110pt, dy: 700pt, {
   block(width: 1250pt, text(size: 27pt, fill: muted)[
     No es un grupo más grande: es un sitio propio, donde el histórico no se pierde
-    cuando cambia la junta y el precio no sube cuando entran más socios.
+    cuando cambia la junta. Y las llamadas son Element Call: videollamada de grupo
+    dentro del propio chat, sin enlaces ni aplicaciones aparte.
   ])
 })
 
