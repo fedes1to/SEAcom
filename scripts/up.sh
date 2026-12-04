@@ -28,6 +28,12 @@ set -a
 . ./.env
 set +a
 
+# Nombres que sirve Caddy: el dominio con TLS y, opcionalmente, el hostname
+# de EC2 en claro. Se exporta para que docker compose lo vea.
+if [ -n "${SEA_SITE:-}" ]; then _sites="$SEA_SITE"; else _sites=":80"; fi
+if [ -n "${SEA_HTTP_HOST:-}" ]; then _sites="$_sites, http://$SEA_HTTP_HOST"; fi
+export SEA_SITES="$_sites"
+
 # 3. Render de las plantillas.
 python3 <<'PY'
 import os, pathlib
@@ -42,12 +48,7 @@ for k in ("SERVER_NAME", "REGISTRATION_TOKEN", "BASE_URL"):
 
 env["LIVEKIT_URL"] = env["LIVEKIT_URL"] or "ws://localhost:8080/livekit"
 
-# Caddy sirve todos los nombres en un solo bloque: el dominio con TLS y el
-# hostname de EC2 en claro (no puede tener certificado público).
-sites = [env["SEA_SITE"] or ":80"]
-if env["SEA_HTTP_HOST"]:
-    sites.append(f"http://{env['SEA_HTTP_HOST']}")
-env["SEA_SITES"] = ", ".join(sites)
+# SEA_SITES lo compone el shell de arriba.
 
 # --- SSO de Google (opcional)
 google_id, google_secret = env["GOOGLE_CLIENT_ID"], env["GOOGLE_CLIENT_SECRET"]

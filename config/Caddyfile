@@ -50,4 +50,3 @@
 		reverse_proxy element:80
 	}
 }
-}
