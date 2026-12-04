@@ -56,7 +56,7 @@
   text(size: 54pt, fill: sea)[Todos los clubs.]
 })
 
-#place(top + left, dx: 110pt, dy: 700pt, {
+#place(top + left, dx: 110pt, dy: 678pt, {
   block(width: 980pt,
     text(size: 26pt, fill: muted)[
       La red de mensajería propia de SEA: escribes una vez y el aviso aparece en
@@ -79,7 +79,7 @@
   #h(text(fill: sea)[Seis versiones] + [ del mismo aviso.])
 ])
 
-#place(top + left, dx: 110pt, dy: 690pt, {
+#place(top + left, dx: 110pt, dy: 715pt, {
   block(width: 1150pt, text(size: 30pt, fill: muted)[
     Un aviso se copia y se pega seis veces. Al tercero ya está editado, y nadie
     sabe quién lo ha visto. Lo importante se pierde en el ruido.
@@ -124,7 +124,7 @@
   }
 )
 
-#place(top + left, dx: 110pt, dy: 210pt, {
+#place(top + left, dx: 110pt, dy: 210pt, block(width: 1700pt, {
   grid(
     columns: (1fr, 1fr), rows: (auto, auto), column-gutter: 26pt, row-gutter: 26pt,
     card("Avisos que llegan", "Y sabes quién lo recibió, club por club."),
@@ -132,7 +132,7 @@
     card("Los nuevos se enteran el día uno", "El histórico ya está ahí cuando entran.", accent: blue),
     card("La próxima junta lo hereda", "Las cuentas son de SEA, no de una persona."),
   )
-})
+}))
 
 #place(top + left, dx: 110pt, dy: 740pt, {
   text(font: mono, size: 19pt, fill: muted)[
@@ -147,17 +147,19 @@
 // ============================================================= 05 · cómo se ve
 #head("04 / cómo se ve")
 
-#place(top + left, dx: 110pt, dy: 190pt, {
+#place(top + left, dx: 110pt, dy: 205pt, {
   grid(
-    columns: (1.35fr, 1fr), column-gutter: 28pt,
+    columns: (auto, auto), column-gutter: 28pt, align: left + top,
     {
-      image("assets/panel-entrega.png", width: 100%)
-      v(10pt)
+      set par(spacing: 0pt)
+      image("assets/panel-entrega.png", height: 630pt)
+      v(14pt)
       text(font: mono, size: 17pt, fill: muted)[UN AVISO · SEIS CLUBS ENTREGADOS]
     },
     {
-      image("assets/element-anuncios.png", width: 100%)
-      v(10pt)
+      set par(spacing: 0pt)
+      image("assets/element-anuncios.png", height: 630pt)
+      v(14pt)
       text(font: mono, size: 17pt, fill: muted)[EL MISMO AVISO, YA EN EL CHAT]
     },
   )
@@ -198,11 +200,11 @@
   #text(font: mono, size: 86pt, fill: sea, tracking: -2pt)[Ninguna excusa.]
 ])
 
-#place(top + left, dx: 118pt, dy: 700pt, {
+#place(top + left, dx: 118pt, dy: 755pt, {
   block(width: 150pt, height: 7pt, fill: sea)
 })
 
-#place(top + left, dx: 110pt, dy: 740pt, {
+#place(top + left, dx: 110pt, dy: 800pt, {
   text(size: 28pt, fill: muted)[para no enterarse.]
 })
 

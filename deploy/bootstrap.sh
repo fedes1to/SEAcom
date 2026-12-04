@@ -89,6 +89,15 @@ set_kv ALLOWED_DOMAINS "$ALLOWED_DOMAINS"
 [ -n "$GOOGLE_CLIENT_SECRET" ] && set_kv GOOGLE_CLIENT_SECRET "$GOOGLE_CLIENT_SECRET"
 if [ "${BASE_URL#https://}" != "$BASE_URL" ]; then LK_SCHEME=wss; else LK_SCHEME=ws; fi
 set_kv LIVEKIT_URL "${LK_SCHEME}://${SEA_SITE}/livekit"
+
+# Cuenta del panel de avisos: si no existe, se crea con contraseña aleatoria
+# (o la que venga en PANEL_PASSWORD) y se imprime una sola vez.
+if [ ! -f auth/admins.json ]; then
+  PANEL_PASSWORD="${PANEL_PASSWORD:-$(openssl rand -base64 18 | tr -d '/+=' | head -c 16)}"
+  python3 scripts/add_admin.py admin --name "Admin SEA" --password "$PANEL_PASSWORD"
+  echo "  panel → usuario: admin   contraseña: $PANEL_PASSWORD"
+  echo "PANEL_PASSWORD=$PANEL_PASSWORD" >> .env
+fi
 chown "$OWNER":"$OWNER" .env
 
 echo "== 5/6 stack"

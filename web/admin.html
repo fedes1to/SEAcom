@@ -124,8 +124,9 @@
     </a>
     <nav>
       <a href="/" class="on">Avisos</a>
-      <a href="http://localhost:8080" target="_blank" rel="noopener">Abrir chat ↗</a>
+      <a href="/" target="_blank" rel="noopener">Abrir chat ↗</a>
       <a href="#historial">Historial</a>
+      <a href="#" id="salir" title="Cerrar sesión">Salir <span id="quien"></span></a>
     </nav>
   </div>
 </div>
@@ -191,10 +192,33 @@
 
 <script>
 const $ = (s) => document.querySelector(s);
+
+// Si la sesión caduca a mitad, al login en vez de fallar en silencio.
+async function api(url, opts) {
+  const res = await fetch(url, opts);
+  if (res.status === 401) {
+    location.href = '/';
+    throw new Error('sesión caducada');
+  }
+  return res;
+}
+
+async function cargarSesion() {
+  const res = await fetch('/api/sesion');
+  const data = await res.json();
+  if (!data.logueado) { location.href = '/'; return; }
+  $('#quien').textContent = '· ' + data.nombre;
+}
+
+$('#salir').addEventListener('click', async (e) => {
+  e.preventDefault();
+  await fetch('/api/logout', { method: 'POST' });
+  location.href = '/';
+});
 const esc = (s) => String(s).replace(/[&<>]/g, (c) => ({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
 
 async function cargarClubs() {
-  const res = await fetch('/api/clubs');
+  const res = await api('/api/clubs');
   const { clubs } = await res.json();
   $('#clubs').innerHTML =
     `<label class="club todos"><input type="checkbox" class="todos-cb" checked><span class="dot"></span>Todos</label>` +
@@ -219,7 +243,7 @@ function toast(msg, bad) {
 }
 
 async function cargarHistorial() {
-  const res = await fetch('/api/avisos');
+  const res = await api('/api/avisos');
   const { avisos } = await res.json();
   $('#hist').innerHTML = avisos.length ? avisos.map(a => `
     <div class="item">
@@ -238,7 +262,7 @@ $('#form').addEventListener('submit', async (e) => {
   const original = btn.textContent;
   btn.textContent = 'Publicando…';
   try {
-    const res = await fetch('/api/avisos', {
+    const res = await api('/api/avisos', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
@@ -273,7 +297,7 @@ $('#form').addEventListener('submit', async (e) => {
 var t0;
 $('#form').addEventListener('submit', () => { t0 = performance.now(); }, true);
 
-cargarClubs().catch(() => toast('No se pudieron cargar los clubs', true));
+cargarSesion().then(cargarClubs).catch(() => toast('No se pudieron cargar los clubs', true));
 cargarHistorial().catch(() => {});
 </script>
 </body>

@@ -51,10 +51,13 @@ python3 hub/server.py       # panel en http://localhost:8090
 
 | Servicio | URL | Qué hay |
 |---|---|---|
-| Element | <http://localhost:8080> | Chat completo. `tec` / `club-tec-2026` |
-| Panel | <http://localhost:8090> | Publicar avisos y ver entregas |
-| Matrix | `http://localhost:8080/_matrix` | Mismo origin que Element: sin CORS |
-| LiveKit | `http://localhost:8080/livekit` | SFU de las llamadas |
+| Element | <http://localhost:8080> · <https://sea.soytonto.com> | Chat completo. `tec` / `club-tec-2026` |
+| Panel | <http://localhost:8090> · <https://sea.soytonto.com/panel> | Publicar avisos y ver entregas |
+| Matrix | `/_matrix` en el mismo origin | Sin CORS |
+| LiveKit | `/livekit` en el mismo origin | SFU de las llamadas |
+
+En producción todo vive en **https://sea.soytonto.com** (TLS de Let's Encrypt);
+el panel se sirve en `/panel` y su API en `/api`, detrás de la misma puerta.
 
 `./scripts/up.sh` genera solo el token de registro y las claves de LiveKit si
 faltan, y renderiza `config/tuwunel.toml` y `web/config.json` a partir de `.env`

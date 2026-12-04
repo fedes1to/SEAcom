@@ -5,6 +5,8 @@ web/config.json
 seed/accounts.json
 data/*.jsonl
 auth/whitelist.local.json
+auth/admins.json
+data/session.key
 
 # Build / dependencias
 node_modules/
