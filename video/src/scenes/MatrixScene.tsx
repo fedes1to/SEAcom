@@ -8,23 +8,23 @@ import {SectionHeader} from '../components/SectionHeader';
 const POINTS = [
   {
     n: '01',
-    title: 'Protocolo abierto',
-    body: 'Matrix es un estándar abierto: cliente, servidor y protocolo libres.',
+    title: 'Avisos que llegan',
+    body: 'Un aviso, seis clubs, y sabes quién lo ha recibido.',
   },
   {
     n: '02',
-    title: 'Tus datos, en tu servidor',
-    body: 'Tuwunel (Rust) sobre Docker. Sin federación con terceros.',
+    title: 'Nadie pregunta «¿lo viste?»',
+    body: 'Un solo sitio con todo el histórico, buscable.',
   },
   {
     n: '03',
-    title: 'Cifrado de extremo a extremo',
-    body: 'Salas y llamadas con MatrixRTC + LiveKit.',
+    title: 'Los nuevos se enteran el día uno',
+    body: 'Al entrar, el archivo de la asociación ya está ahí.',
   },
   {
     n: '04',
-    title: 'Sin cuotas por usuario',
-    body: 'Pagas infraestructura, no asientos. Seis clubs, cero licencias.',
+    title: 'La próxima junta lo hereda',
+    body: 'Las cuentas son de SEA, no de una persona.',
   },
 ];
 
@@ -97,10 +97,10 @@ export const MatrixScene: React.FC = () => {
     <AbsoluteFill style={{opacity, fontFamily: SANS}}>
       <SectionHeader
         kicker="03 / Matrix"
-        title="El protocolo, no la plataforma."
+        title="Lo que ahora es posible."
         titleSize={58}
         start={6}
-        annotation="Tuwunel · Rust · sin federación"
+        annotation="6 clubs · 1 hub · 0 fricción"
       />
 
       <div style={{position: 'absolute', left: 120, top: 300, width: 880}}>
@@ -204,7 +204,7 @@ export const MatrixScene: React.FC = () => {
             }}
           >
             <span style={{width: 5, height: 5, backgroundColor: C.orange, marginRight: 8}} />
-            Tuwunel · entrega real
+            ENTREGA REAL
             <span style={{marginLeft: 'auto', color: 'rgba(255,255,255,0.6)'}}>18:31</span>
           </div>
         </div>

@@ -29,7 +29,7 @@ export const SCENE_SPECS: SceneSpec[] = [
   {id: 'hook', duration: 240, label: 'ARRANQUE'},
   {id: 'problem', duration: 270, label: 'PROBLEMA'},
   {id: 'solution', duration: 400, label: 'SOLUCIÓN'},
-  {id: 'matrix', duration: 320, label: 'MATRIX'},
+  {id: 'matrix', duration: 320, label: 'LO QUE ES POSIBLE'},
   {id: 'outro', duration: 240, label: 'CIERRE'},
 ];
 

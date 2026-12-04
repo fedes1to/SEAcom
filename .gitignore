@@ -18,6 +18,7 @@ node_modules
 !video/out/sea-hub.mp4
 *.pdf
 !slides/sea-hub.pdf
+!slides3/sea-hub.pdf
 
 # Sistema
 .DS_Store
