@@ -1,6 +1,6 @@
 # Vídeo de demo · SEA Hub
 
-36 segundos, 1920×1080, 30 fps, sin audio (se entiende solo con el texto).
+49 segundos, 1920×1080, 30 fps, sin audio (se entiende solo con el texto).
 
 **Fichero final: [`out/sea-hub.mp4`](out/sea-hub.mp4)**
 
@@ -20,7 +20,7 @@ descarga su propio Chromium la primera vez.
 
 ```
 src/
-  Root.tsx              composición SeaHub (1080 frames, 30 fps)
+  Root.tsx              composición SeaHub (1470 frames, 30 fps)
   SeaHub.tsx            secuencia de escenas
   scenes/
     HookScene.tsx       "6 clubs. 1 aviso."
@@ -36,13 +36,43 @@ public/
 
 ## Guion
 
+Los `from` se derivan en `src/theme.ts` acumulando duraciones (`SCENES` es un
+`reduce` sobre `SCENE_SPECS`), así que no hay offsets escritos a mano.
+
+| Escena | Inicio | Duración | Fin |
+|---|---|---|---|
+| 00 · ARRANQUE (hook) | 0,00 s | 8,00 s | 8,00 s |
+| 01 · PROBLEMA (problem) | 8,00 s | 9,00 s | 17,00 s |
+| 02 · SOLUCIÓN (solution) | 17,00 s | 13,33 s | 30,33 s |
+| 03 · MATRIX (matrix) | 30,33 s | 10,67 s | 41,00 s |
+| 04 · CIERRE (outro) | 41,00 s | 8,00 s | 49,00 s |
+
+Total: **1470 frames = 49,0 s a 30 fps**.
+
+Contenido de cada tramo:
+
 | Tiempo | Escena |
 |---|---|
-| 0–4 s | Hook: seis clubs, un aviso |
-| 4–10 s | Problema: seis grupos, mensajes que se pierden |
-| 10–22 s | Solución: el panel publica y los seis rooms reciben, con checks en cascada |
-| 22–30 s | Matrix: protocolo abierto, datos propios, E2E, sin cuotas |
-| 30–36 s | Cierre: SEA Hub · AWS × SEA · 4 dic 2026 |
+| 0–8 s | Hook: seis clubs, un aviso |
+| 8–17 s | Problema: seis grupos, mensajes que se pierden |
+| 17–30,3 s | Solución: el panel publica y los seis rooms reciben, con checks en cascada |
+| 30,3–41 s | Matrix: protocolo abierto, datos propios, E2E, sin cuotas |
+| 41–49 s | Cierre: SEA Hub · AWS × SEA · 4 dic 2026 |
+
+## Ritmo y tiempos de lectura
+
+La composición va a 30 fps desde el principio: las animaciones (springs de 18–30
+frames, es decir 0,6–1 s) tienen velocidad natural. Lo que se amplió fue la línea
+de tiempo, no el reloj.
+
+Presupuesto aplicado dentro de cada escena:
+
+- cada línea de texto permanece ≥ 1,2 s después de terminar de entrar; los
+  titulares, ≥ 1,5 s;
+- el último elemento de una escena entra al menos 1 s (30 frames) antes del
+  corte, y las entradas se escalonan para que no haya huecos de imagen quieta;
+- las entradas de una misma escena se reparten (p. ej. la cascada de entregas
+  de `solution`, 18 frames entre room y room) en lugar de amontonarse al inicio.
 
 ## Dirección de arte
 

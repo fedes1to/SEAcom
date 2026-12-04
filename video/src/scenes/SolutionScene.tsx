@@ -6,7 +6,7 @@ import {
   interpolateColors,
   useCurrentFrame,
 } from 'remotion';
-import {C, CLUBS, Club, MONO, NOTICE, SANS, TRANSVERSAL} from '../theme';
+import {C, CLUBS, Club, MONO, NOTICE, SANS, TRANSVERSAL, sceneDuration} from '../theme';
 import {progress, useSceneOpacity, useSpringIn} from '../lib';
 import {CheckMark} from '../components/CheckMark';
 import {Reveal} from '../components/Reveal';
@@ -14,10 +14,11 @@ import {SectionHeader} from '../components/SectionHeader';
 
 const PANEL = {left: 120, top: 250, width: 680, height: 680};
 const CARD = {left: 900, top: 290, width: 438, height: 196, gapX: 24, gapY: 20};
-const SEND = 116;
+const SEND = 200;
 
-const selectedAt = (index: number) => 72 + index * 4;
-const deliveredAt = (index: number) => 122 + index * 9;
+const selectedAt = (index: number) => 116 + index * 5;
+const deliveredAt = (index: number) => SEND + 6 + index * 18;
+const ALL_DELIVERED = deliveredAt(CLUBS.length - 1) + 8;
 
 const ClubChip: React.FC<{club: Club; index: number}> = ({club, index}) => {
   const frame = useCurrentFrame();
@@ -248,21 +249,21 @@ const RoomCard: React.FC<{club: Club; index: number}> = ({club, index}) => {
 };
 
 export const SolutionScene: React.FC = () => {
-  const opacity = useSceneOpacity(300, 10, 12);
+  const opacity = useSceneOpacity(sceneDuration('solution'), 10, 12);
   const frame = useCurrentFrame();
 
   const typed = Math.floor(
-    interpolate(frame, [48, 96], [0, NOTICE.body.length], {
+    interpolate(frame, [62, 140], [0, NOTICE.body.length], {
       extrapolateLeft: 'clamp', extrapolateRight: 'clamp',
       easing: Easing.linear,
     }),
   );
-  const typing = frame >= 48 && frame < 96;
+  const typing = frame >= 62 && frame < 140;
   const caretOn = typing || Math.floor(frame / 9) % 2 === 0;
   const sent = frame >= SEND;
-  const allDelivered = frame >= deliveredAt(5) + 8;
+  const allDelivered = frame >= ALL_DELIVERED;
   const selectedCount = CLUBS.filter((_, i) => frame >= selectedAt(i)).length;
-  const publishProgress = interpolate(frame, [SEND, 176], [0, 1], {
+  const publishProgress = interpolate(frame, [SEND, ALL_DELIVERED], [0, 1], {
     extrapolateLeft: 'clamp', extrapolateRight: 'clamp',
     easing: Easing.out(Easing.quad),
   });
@@ -279,7 +280,7 @@ export const SolutionScene: React.FC = () => {
 
       {/* ---------- Panel de avisos ---------- */}
       <Reveal
-        start={12}
+        start={14}
         y={30}
         duration={26}
         style={{
@@ -352,7 +353,7 @@ export const SolutionScene: React.FC = () => {
                 fontWeight: 600,
                 color: C.ink,
                 letterSpacing: '-0.015em',
-                opacity: interpolate(frame, [40, 52], [0, 1], {extrapolateLeft: 'clamp', extrapolateRight: 'clamp'}),
+                opacity: interpolate(frame, [44, 58], [0, 1], {extrapolateLeft: 'clamp', extrapolateRight: 'clamp'}),
               }}
             >
               {NOTICE.title}
@@ -368,7 +369,7 @@ export const SolutionScene: React.FC = () => {
               }}
             >
               {NOTICE.body.slice(0, typed)}
-              {frame >= 40 && frame < 112 ? (
+              {frame >= 44 && frame < 158 ? (
                 <span
                   style={{
                     display: 'inline-block',
@@ -400,7 +401,7 @@ export const SolutionScene: React.FC = () => {
             <span>Rooms</span>
             <span style={{color: C.ink}}>
               {selectedCount}/6 clubs
-              {frame >= 100 ? ' + transversal' : ''}
+              {frame >= selectedAt(6) ? ' + transversal' : ''}
             </span>
           </div>
 
@@ -461,7 +462,7 @@ export const SolutionScene: React.FC = () => {
                 position: 'relative',
                 overflow: 'hidden',
                 transform: `scale(${
-                  frame >= 108 && frame < 113 ? 0.97 : 1
+                  frame >= SEND - 8 && frame < SEND - 3 ? 0.97 : 1
                 })`,
               }}
             >

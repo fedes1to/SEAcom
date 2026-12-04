@@ -1,6 +1,6 @@
 import React from 'react';
 import {AbsoluteFill, interpolate, useCurrentFrame} from 'remotion';
-import {C, MONO, SANS} from '../theme';
+import {C, MONO, SANS, sceneDuration} from '../theme';
 import {useSceneOpacity, useSpringIn} from '../lib';
 import {Reveal} from '../components/Reveal';
 import {SectionHeader} from '../components/SectionHeader';
@@ -70,7 +70,7 @@ const ChatCard: React.FC<{chat: Chat; index: number; overlayAt: number}> = ({
   index,
   overlayAt,
 }) => {
-  const start = 8 + index * 4;
+  const start = 12 + index * 8;
   const p = useSpringIn(start, 24);
   const frame = useCurrentFrame();
   const dim = interpolate(frame, [overlayAt, overlayAt + 14], [1, 0.28], {
@@ -214,9 +214,9 @@ const ChatCard: React.FC<{chat: Chat; index: number; overlayAt: number}> = ({
 };
 
 export const ProblemScene: React.FC = () => {
-  const opacity = useSceneOpacity(180, 10, 12);
+  const opacity = useSceneOpacity(sceneDuration('problem'), 10, 12);
   const frame = useCurrentFrame();
-  const overlayAt = 102;
+  const overlayAt = 150;
   const overlay = interpolate(frame, [overlayAt, overlayAt + 16], [0, 1], {
     extrapolateLeft: 'clamp', extrapolateRight: 'clamp',
   });

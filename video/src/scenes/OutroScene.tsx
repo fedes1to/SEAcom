@@ -30,7 +30,7 @@ export const OutroScene: React.FC = () => {
 
   return (
     <AbsoluteFill style={{opacity, fontFamily: SANS}}>
-      <Reveal start={6} y={10} duration={18}>
+      <Reveal start={8} y={10} duration={18}>
         <div
           style={{
             position: 'absolute',
@@ -62,7 +62,7 @@ export const OutroScene: React.FC = () => {
         }}
       >
         <LineReveal
-          start={12}
+          start={16}
           duration={28}
           style={{width: 44, height: 190}}
           distance={130}
@@ -71,7 +71,7 @@ export const OutroScene: React.FC = () => {
           {''}
         </LineReveal>
         <LineReveal
-          start={12}
+          start={16}
           duration={30}
           style={{height: 190}}
           distance={110}
@@ -89,7 +89,7 @@ export const OutroScene: React.FC = () => {
         </LineReveal>
       </div>
 
-      <Reveal start={28} y={20} duration={24}>
+      <Reveal start={34} y={20} duration={24}>
         <div
           style={{
             position: 'absolute',
@@ -105,13 +105,13 @@ export const OutroScene: React.FC = () => {
         </div>
       </Reveal>
 
-      <Rule start={42} width={1680} style={{position: 'absolute', left: 120, top: 606}} />
+      <Rule start={50} width={1680} style={{position: 'absolute', left: 120, top: 606}} />
 
       <div style={{position: 'absolute', left: 120, top: 646, display: 'flex'}}>
         {COLUMNS.map((col, i) => (
           <Reveal
             key={col.label}
-            start={50 + i * 7}
+            start={58 + i * 7}
             y={18}
             duration={22}
             style={{width: 560, paddingRight: 40}}
@@ -164,7 +164,7 @@ export const OutroScene: React.FC = () => {
         }}
       >
         {CLUBS.map((club, i) => (
-          <Reveal key={club.id} start={72 + i * 3} y={10} duration={18}>
+          <Reveal key={club.id} start={96 + i * 3} y={10} duration={18}>
             <div style={{display: 'flex', alignItems: 'center', gap: 7}}>
               <span style={{width: 6, height: 6, backgroundColor: C.orange}} />
               <span
@@ -180,7 +180,7 @@ export const OutroScene: React.FC = () => {
             </div>
           </Reveal>
         ))}
-        <Reveal start={90} y={10} duration={18}>
+        <Reveal start={114} y={10} duration={18}>
           <div style={{display: 'flex', alignItems: 'center', gap: 22}}>
             <span style={{width: 1, height: 11, backgroundColor: C.line}} />
             <div style={{display: 'flex', alignItems: 'center', gap: 7}}>
@@ -201,7 +201,7 @@ export const OutroScene: React.FC = () => {
       </div>
 
       <Reveal
-        start={96}
+        start={120}
         y={8}
         duration={18}
         style={{
@@ -231,7 +231,7 @@ export const OutroScene: React.FC = () => {
           letterSpacing: '0.12em',
           textTransform: 'uppercase',
           color: C.muted,
-          opacity: Math.min(1, Math.max(0, (frame - 100) / 20)),
+          opacity: Math.min(1, Math.max(0, (frame - 138) / 20)),
         }}
       >
         AWS × SEA · Comunicación entre clubs · 4 dic 2026

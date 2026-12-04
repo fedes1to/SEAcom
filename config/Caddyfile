@@ -1,4 +1,10 @@
-{$SEA_SITE} {
+# Nombres que sirve Caddy. up.sh compone {$SEA_SITES}:
+#   local  → ":80"
+#   AWS    → "soytonto.com, http://ec2-....compute.amazonaws.com"
+# El primero lleva TLS automático (Let's Encrypt); el resto, si va con
+# http://, se sirve en claro (para el hostname de EC2, que no puede tener
+# certificado público).
+{$SEA_SITES} {
 	# Log de las peticiones Matrix, útil para el demo en directo.
 	log {
 		output stdout
@@ -43,4 +49,5 @@
 	handle {
 		reverse_proxy element:80
 	}
+}
 }

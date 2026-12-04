@@ -1,6 +1,6 @@
 import React from 'react';
 import {AbsoluteFill, Img, interpolate, staticFile, useCurrentFrame} from 'remotion';
-import {C, MONO, SANS} from '../theme';
+import {C, MONO, SANS, sceneDuration} from '../theme';
 import {useSceneOpacity, useSpringIn} from '../lib';
 import {Reveal, Rule} from '../components/Reveal';
 import {SectionHeader} from '../components/SectionHeader';
@@ -32,7 +32,7 @@ const Point: React.FC<{point: (typeof POINTS)[number]; index: number}> = ({
   point,
   index,
 }) => {
-  const p = useSpringIn(24 + index * 8, 24);
+  const p = useSpringIn(26 + index * 12, 26);
   return (
     <div
       style={{
@@ -88,9 +88,10 @@ const Point: React.FC<{point: (typeof POINTS)[number]; index: number}> = ({
 };
 
 export const MatrixScene: React.FC = () => {
-  const opacity = useSceneOpacity(240, 10, 12);
+  const duration = sceneDuration('matrix');
+  const opacity = useSceneOpacity(duration, 10, 12);
   const frame = useCurrentFrame();
-  const zoom = interpolate(frame, [0, 240], [1.02, 1], {extrapolateLeft: 'clamp', extrapolateRight: 'clamp'});
+  const zoom = interpolate(frame, [0, duration], [1.02, 1], {extrapolateLeft: 'clamp', extrapolateRight: 'clamp'});
 
   return (
     <AbsoluteFill style={{opacity, fontFamily: SANS}}>
@@ -109,7 +110,7 @@ export const MatrixScene: React.FC = () => {
       </div>
 
       <Reveal
-        start={68}
+        start={190}
         y={10}
         duration={20}
         style={{
@@ -132,9 +133,9 @@ export const MatrixScene: React.FC = () => {
       </Reveal>
 
       <Reveal
-        start={46}
+        start={96}
         y={30}
-        duration={28}
+        duration={30}
         style={{
           position: 'absolute',
           left: 1240,

@@ -32,14 +32,22 @@ set +a
 python3 <<'PY'
 import os, pathlib
 
-keys = ("SERVER_NAME", "REGISTRATION_TOKEN", "BASE_URL", "SEA_SITE", "GOOGLE_CLIENT_ID",
-        "GOOGLE_CLIENT_SECRET", "LIVEKIT_URL", "LIVEKIT_API_KEY", "LIVEKIT_API_SECRET")
+keys = ("SERVER_NAME", "REGISTRATION_TOKEN", "BASE_URL", "SEA_SITE", "SEA_HTTP_HOST",
+        "GOOGLE_CLIENT_ID", "GOOGLE_CLIENT_SECRET", "LIVEKIT_URL", "LIVEKIT_API_KEY",
+        "LIVEKIT_API_SECRET")
 env = {k: os.environ.get(k, "") for k in keys}
 for k in ("SERVER_NAME", "REGISTRATION_TOKEN", "BASE_URL"):
     if not env[k]:
         raise SystemExit(f"Falta {k} en .env")
 
 env["LIVEKIT_URL"] = env["LIVEKIT_URL"] or "ws://localhost:8080/livekit"
+
+# Caddy sirve todos los nombres en un solo bloque: el dominio con TLS y el
+# hostname de EC2 en claro (no puede tener certificado público).
+sites = [env["SEA_SITE"] or ":80"]
+if env["SEA_HTTP_HOST"]:
+    sites.append(f"http://{env['SEA_HTTP_HOST']}")
+env["SEA_SITES"] = ", ".join(sites)
 
 # --- SSO de Google (opcional)
 google_id, google_secret = env["GOOGLE_CLIENT_ID"], env["GOOGLE_CLIENT_SECRET"]

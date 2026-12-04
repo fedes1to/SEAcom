@@ -56,8 +56,9 @@ services:
     image: caddy:2-alpine
     restart: unless-stopped
     environment:
-      # En local `:80`; en AWS el dominio (y Caddy pide el certificado solo).
-      SEA_SITE: "${SEA_SITE:-:80}"
+      # Lista de nombres que sirve Caddy. up.sh la compone a partir de
+      # SEA_SITE (con TLS) y SEA_HTTP_HOST (el DNS de EC2, en claro).
+      SEA_SITES: "${SEA_SITES:-:80}"
     ports:
       - "8080:80"
     volumes:

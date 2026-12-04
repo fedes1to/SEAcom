@@ -1,6 +1,6 @@
 import React from 'react';
 import {AbsoluteFill, interpolate, useCurrentFrame} from 'remotion';
-import {C, CLUBS, MONO, SANS, TRANSVERSAL} from '../theme';
+import {C, CLUBS, MONO, SANS, TRANSVERSAL, sceneDuration} from '../theme';
 import {useSceneOpacity, useSpringIn} from '../lib';
 import {LineReveal, Reveal, Rule} from '../components/Reveal';
 
@@ -72,14 +72,14 @@ const ClubRow: React.FC<{
 };
 
 export const HookScene: React.FC = () => {
-  const opacity = useSceneOpacity(120, 8, 12);
+  const opacity = useSceneOpacity(sceneDuration('hook'), 8, 12);
   const frame = useCurrentFrame();
   const chips = ['TUWUNEL · RUST', 'ELEMENT WEB', 'AWS'];
 
   return (
     <AbsoluteFill style={{opacity, fontFamily: SANS}}>
       <div style={{position: 'absolute', left: 120, top: 156}}>
-        <Reveal start={4} y={10} duration={18}>
+        <Reveal start={6} y={10} duration={18}>
           <div
             style={{
               display: 'flex',
@@ -99,8 +99,8 @@ export const HookScene: React.FC = () => {
 
         <div style={{marginTop: 44}}>
           <LineReveal
-            start={12}
-            duration={28}
+            start={14}
+            duration={26}
             style={{height: 170}}
             innerStyle={{
               fontFamily: MONO,
@@ -114,8 +114,8 @@ export const HookScene: React.FC = () => {
             6 clubs.
           </LineReveal>
           <LineReveal
-            start={20}
-            duration={30}
+            start={22}
+            duration={28}
             style={{height: 170}}
             innerStyle={{
               fontFamily: MONO,
@@ -130,9 +130,9 @@ export const HookScene: React.FC = () => {
           </LineReveal>
         </div>
 
-        <Rule start={44} width={760} style={{marginTop: 46}} />
+        <Rule start={48} width={760} style={{marginTop: 46}} />
 
-        <Reveal start={52} y={18} duration={24}>
+        <Reveal start={64} y={18} duration={24}>
           <div
             style={{
               marginTop: 26,
@@ -151,7 +151,7 @@ export const HookScene: React.FC = () => {
 
         <div style={{display: 'flex', gap: 10, marginTop: 46}}>
           {chips.map((chip, i) => (
-            <Reveal key={chip} start={66 + i * 4} y={12} duration={18}>
+            <Reveal key={chip} start={84 + i * 4} y={12} duration={18}>
               <div
                 style={{
                   border: `1px solid ${C.line}`,
@@ -170,7 +170,7 @@ export const HookScene: React.FC = () => {
       </div>
 
       <div style={{position: 'absolute', left: 1300, top: 250, width: 500}}>
-        <Reveal start={24} y={12} duration={18}>
+        <Reveal start={20} y={12} duration={18}>
           <div
             style={{
               display: 'flex',
@@ -195,7 +195,7 @@ export const HookScene: React.FC = () => {
             index={i + 1}
             name={club.name}
             tag={club.short}
-            start={30 + i * 4}
+            start={26 + i * 4}
             accent={C.orange}
           />
         ))}
@@ -203,11 +203,11 @@ export const HookScene: React.FC = () => {
           index={7}
           name={TRANSVERSAL.name}
           tag="TRANSVERSAL"
-          start={54}
+          start={50}
           accent={C.sea}
         />
 
-        <Reveal start={64} y={10} duration={18}>
+        <Reveal start={58} y={10} duration={18}>
           <div
             style={{
               marginTop: 24,
@@ -237,7 +237,7 @@ export const HookScene: React.FC = () => {
           fontSize: 9,
           letterSpacing: '0.14em',
           color: C.muted,
-          opacity: interpolate(frame, [72, 88], [0, 1], {extrapolateLeft: 'clamp', extrapolateRight: 'clamp'}),
+          opacity: interpolate(frame, [96, 112], [0, 1], {extrapolateLeft: 'clamp', extrapolateRight: 'clamp'}),
         }}
       >
         HACKATHON AWS × SEA · 4 DIC 2026 · UC3M

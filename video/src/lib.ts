@@ -1,11 +1,12 @@
 import {Easing, interpolate, spring, useCurrentFrame} from 'remotion';
+import {VIDEO} from './theme';
 
 /** Progreso 0→1 con spring suave y sin rebote. */
 export const useSpringIn = (start: number, durationInFrames = 22): number => {
   const frame = useCurrentFrame();
   return spring({
     frame: frame - start,
-    fps: 30,
+    fps: VIDEO.fps,
     config: {damping: 200, mass: 0.6, stiffness: 120},
     durationInFrames,
   });
@@ -34,7 +35,11 @@ export const useSceneOpacity = (duration: number, fadeIn = 10, fadeOut = 12): nu
   );
 };
 
-export const formatTimecode = (frame: number, fps = 30, total = 1080): string => {
+export const formatTimecode = (
+  frame: number,
+  fps = VIDEO.fps,
+  total = VIDEO.durationInFrames,
+): string => {
   const fmt = (seconds: number) => {
     const m = Math.floor(seconds / 60);
     const s = Math.floor(seconds % 60);
