@@ -54,6 +54,8 @@ usermod -aG docker "$OWNER" || true
 echo "== 3/6 repo en $DIR"
 if [ -d "$DIR/.git" ]; then
   git -C "$DIR" pull --ff-only
+elif [ -f "$DIR/docker-compose.yml" ]; then
+  echo "  repo ya presente en $DIR (desplegado sin git), sigo"
 else
   git clone "$REPO" "$DIR"
 fi
@@ -85,7 +87,8 @@ set_kv SEA_SITE "$SEA_SITE"
 set_kv ALLOWED_DOMAINS "$ALLOWED_DOMAINS"
 [ -n "$GOOGLE_CLIENT_ID" ] && set_kv GOOGLE_CLIENT_ID "$GOOGLE_CLIENT_ID"
 [ -n "$GOOGLE_CLIENT_SECRET" ] && set_kv GOOGLE_CLIENT_SECRET "$GOOGLE_CLIENT_SECRET"
-set_kv LIVEKIT_URL "wss://${SEA_SITE}/livekit"
+if [ "${BASE_URL#https://}" != "$BASE_URL" ]; then LK_SCHEME=wss; else LK_SCHEME=ws; fi
+set_kv LIVEKIT_URL "${LK_SCHEME}://${SEA_SITE}/livekit"
 chown "$OWNER":"$OWNER" .env
 
 echo "== 5/6 stack"
