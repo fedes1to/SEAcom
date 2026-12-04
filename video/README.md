@@ -1,6 +1,7 @@
 # Vídeo de demo · SEA Hub
 
-49 segundos, 1920×1080, 30 fps, sin audio (se entiende solo con el texto).
+49 segundos, 1920×1080, 30 fps, con una cama de jazz sintetizada a bajo volumen
+(el vídeo se entiende igual sin audio: la música es un adorno, no un narrador).
 
 **Fichero final: [`out/sea-hub.mp4`](out/sea-hub.mp4)**
 
@@ -8,6 +9,7 @@
 
 ```bash
 npm install
+python3 scripts/make-music.py  # regenera public/music.wav (síntesis propia)
 npx remotion studio            # previsualización en el navegador
 npx remotion render SeaHub out/sea-hub.mp4 --concurrency=4
 npx remotion still SeaHub out/poster.png --frame=330   # miniatura
@@ -31,7 +33,10 @@ src/
   components/           tipografía, marcas de verificación, cabecera editorial
 public/
   element-anuncios.png  captura real del chat (no es un mock)
+  music.wav             cama de jazz sintetizada (44,1 kHz estéreo, pico -20 dBFS)
   sea.svg               logo de SEA
+scripts/
+  make-music.py         síntesis de music.wav con numpy (sin samples ni licencias)
 ```
 
 ## Guion
@@ -73,6 +78,20 @@ Presupuesto aplicado dentro de cada escena:
   corte, y las entradas se escalonan para que no haya huecos de imagen quieta;
 - las entradas de una misma escena se reparten (p. ej. la cascada de entregas
   de `solution`, 18 frames entre room y room) en lugar de amontonarse al inicio.
+
+## Música
+
+`public/music.wav` se genera desde cero con `scripts/make-music.py` (numpy, sin
+muestras ni licencias de terceros): piano eléctrico aditivo, bajo caminando y
+brushing de ruido filtrado, a 76 BPM sobre ii–V–I–vi en Do (Dm7 – G7 – Cmaj7 –
+Am7). Dura 66 s para cubrir el montaje y se recorta en la composición.
+
+- Pico **-20 dBFS**, integrado ≈ **-29,5 LUFS**: se nota que hay música, pero no
+  compite con el texto.
+- En `src/Video.tsx` entra con `volume` interpolado: 1,5 s de fade-in y 2 s de
+  fade-out al final.
+- Si se cambia el tempo o el nivel, edita las constantes del script y vuelve a
+  ejecutarlo; no hay dependencias externas.
 
 ## Dirección de arte
 

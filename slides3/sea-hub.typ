@@ -1,82 +1,216 @@
-// SEA Hub — presentación corta para el hackathon AWS × SEA (4 dic 2026)
-// Método: cada diapositiva se añade y se compila una a una.
-// Nota técnica: `set block(spacing: 0pt)` + bloques separados con `v()`.
-// Sin eso, Typst colapsa el interlineado y el contenido se desborda de página.
+// SEA Hub · Hackathon AWS × SEA · 4 dic 2026
+// Deck corto: 7 diapositivas, una idea por diapositiva.
+// Compilar:  typst compile sea-hub.typ sea-hub.pdf
 
-#let W = 1920pt
-#let H = 1080pt
-#let PAD = 110pt
+#set page(width: 1920pt, height: 1080pt, margin: 0pt, fill: rgb("#FFFFFF"))
+#set text(font: "Liberation Sans", size: 26pt, fill: rgb("#161D26"))
 
-#let papel    = rgb("#FFFFFF")
-#let tinta    = rgb("#161D26")
-#let rojo     = rgb("#FF462E")
-#let naranja  = rgb("#FF9900")
-#let azul     = rgb("#42B4FF")
-#let reticula = rgb("#DEDEE3")
+#let ink = rgb("#161D26")
+#let sea = rgb("#FF462E")
+#let orange = rgb("#FF9900")
+#let blue = rgb("#42B4FF")
+#let ln = rgb("#DEDEE3")
+#let muted = rgb("#69727E")
+#let paper = rgb("#FFFFFF")
+#let tint = rgb("#FFF8EC")
+#let mono = "DejaVu Sans Mono"
 
-#let mono = "Noto Sans Mono"
-#let sans = "Noto Sans"
+// ---------- piezas ----------
+#let kicker(t, col: sea) = text(font: mono, size: 19pt, fill: col)[#upper(t)]
 
-#let ticks() = grid(
-  columns: (1fr,) * 12,
-  ..range(12).map(i => if i > 0 { line(length: 7pt, angle: 90deg, stroke: 0.8pt + reticula) } else { [] }),
-)
+#let h(t, size: 76pt) = text(font: mono, size: size, fill: ink, weight: 400)[#t]
 
-#let slide(num: none, body) = {
-  set page(width: W, height: H, margin: PAD, fill: papel)
-  pagebreak(weak: true)
-  set text(font: sans, size: 38pt, fill: tinta, lang: "es")
-  set block(spacing: 0pt)
-  set par(leading: 0.6em, spacing: 0pt)
+#let hr(w) = block(width: w, height: 1pt, fill: ln)
 
-  stack(
-    dir: ttb,
-    spacing: 0pt,
-    if num == none {
-      none
-    } else {
-      stack(
-        dir: ttb,
-        spacing: 0pt,
-        grid(
-          columns: (1fr, auto),
-          align: (left + horizon, right + horizon),
-          text(font: mono, size: 26pt, fill: rojo, num),
-          text(font: mono, size: 18pt, fill: reticula, tracking: 0.18em, weight: "regular")[SEA HUB],
-        ),
-        v(10pt),
-        ticks(),
-        v(2pt),
-        line(length: 100%, stroke: 0.8pt + reticula),
-        v(52pt),
-      )
-    },
-    body,
-  )
+#let meta(l, r) = {
+  place(bottom + left, dx: 110pt, dy: -72pt, hr(1700pt))
+  place(bottom + left, dx: 110pt, dy: -46pt,
+    text(font: mono, size: 17pt, fill: muted)[#upper(l)])
+  place(bottom + right, dx: -110pt, dy: -46pt,
+    text(font: mono, size: 17pt, fill: muted)[#upper(r)])
 }
 
-// ------------------------------------------------------------ 1. portada
-#slide[
-  #stack(
-    dir: ttb,
-    spacing: 0pt,
-    text(font: mono, size: 26pt, fill: rojo, tracking: 0.18em)[AWS × SEA · 4 DIC 2026],
-    v(26pt),
-    text(font: mono, size: 168pt, weight: "bold")[SEA Hub],
-    v(18pt),
-    line(length: 240pt, stroke: 12pt + rojo),
-    v(40pt),
-    text(size: 72pt)[Un aviso. Todos los clubs.],
-  )
-]
+#let head(k, sub: none) = {
+  place(top + left, dx: 110pt, dy: 86pt, kicker(k))
+  if sub != none {
+    place(top + right, dx: -110pt, dy: 86pt,
+      text(font: mono, size: 17pt, fill: muted)[#upper(sub)])
+  }
+}
 
-// ------------------------------------------------------------ 2. problema
-#slide(num: "01")[
-  #stack(
-    dir: ttb,
-    spacing: 0pt,
-    text(font: mono, size: 84pt, weight: "bold")[Seis clubs. Seis grupos.],
-    v(26pt),
-    text(size: 44pt)[El mismo aviso, copiado seis veces.],
+// ============================================================= 01 · portada
+#place(top + left, dx: 110pt, dy: 84pt, kicker("Hackathon AWS × SEA · 4 diciembre 2026"))
+#place(top + right, dx: -110pt, dy: 84pt,
+  text(font: mono, size: 17pt, fill: muted)[MÓDULO 06 · COMUNICACIÓN ENTRE CLUBS])
+
+#place(top + left, dx: 110pt, dy: 300pt, {
+  text(font: mono, size: 190pt, fill: ink, weight: 400, tracking: -4pt)[SEA Hub]
+})
+
+#place(top + left, dx: 118pt, dy: 480pt, {
+  block(width: 150pt, height: 7pt, fill: sea)
+})
+
+#place(top + left, dx: 110pt, dy: 545pt, {
+  text(size: 54pt, fill: ink)[Un aviso. ]
+  text(size: 54pt, fill: sea)[Todos los clubs.]
+})
+
+#place(top + left, dx: 110pt, dy: 700pt, {
+  block(width: 980pt,
+    text(size: 26pt, fill: muted)[
+      La red de mensajería propia de SEA: escribes una vez y el aviso aparece en
+      el canal de cada club, con acuse de entrega y archivo.
+    ])
+})
+
+#meta("AWS Student Builder Group at UC3M × SEA", "seabuilds.com")
+
+#pagebreak()
+
+// =========================================================== 02 · el problema
+#head("01 / hoy en SEA")
+
+#place(top + left, dx: 110pt, dy: 250pt, block[
+  #h[Seis clubs.]
+  #v(18pt)
+  #h[Seis grupos.]
+  #v(18pt)
+  #h(text(fill: sea)[Seis versiones] + [ del mismo aviso.])
+])
+
+#place(top + left, dx: 110pt, dy: 690pt, {
+  block(width: 1150pt, text(size: 30pt, fill: muted)[
+    Un aviso se copia y se pega seis veces. Al tercero ya está editado, y nadie
+    sabe quién lo ha visto. Lo importante se pierde en el ruido.
+  ])
+})
+
+#meta("El problema", "02")
+
+#pagebreak()
+
+// =============================================================== 03 · la idea
+#head("02 / la idea")
+
+#place(top + left, dx: 110pt, dy: 330pt, block[
+  #text(font: mono, size: 92pt, fill: ink, tracking: -2pt)[Escribes una vez.]
+  #v(24pt)
+  #text(font: mono, size: 92pt, fill: sea, tracking: -2pt)[Llega a todos.]
+])
+
+#place(top + left, dx: 120pt, dy: 720pt, {
+  block(width: 1300pt, text(size: 32pt, fill: muted)[
+    Un panel publica el aviso en el canal de cada club al instante. Cada uno con su
+    acuse de entrega, y todo queda archivado y buscable.
+  ])
+})
+
+#meta("La idea", "03")
+
+#pagebreak()
+
+// ================================================== 04 · lo que ahora es posible
+#head("03 / lo que ahora es posible")
+
+#let card(title, body, accent: sea) = block(
+  width: 100%, height: 230pt, stroke: 0.8pt + ln, inset: 30pt,
+  {
+    block(width: 46pt, height: 5pt, fill: accent)
+    v(22pt)
+    text(font: mono, size: 30pt, fill: ink)[#title]
+    v(12pt)
+    text(size: 23pt, fill: muted)[#body]
+  }
+)
+
+#place(top + left, dx: 110pt, dy: 210pt, {
+  grid(
+    columns: (1fr, 1fr), rows: (auto, auto), column-gutter: 26pt, row-gutter: 26pt,
+    card("Avisos que llegan", "Y sabes quién lo recibió, club por club."),
+    card("Nadie pregunta «¿lo viste?»", "Un solo sitio, con archivo buscable.", accent: orange),
+    card("Los nuevos se enteran el día uno", "El histórico ya está ahí cuando entran.", accent: blue),
+    card("La próxima junta lo hereda", "Las cuentas son de SEA, no de una persona."),
   )
-]
+})
+
+#place(top + left, dx: 110pt, dy: 740pt, {
+  text(font: mono, size: 19pt, fill: muted)[
+    VIDEOLAMADAS EN EL MISMO CHAT  ·  ENTRADA CON EL EMAIL DE LA UNIVERSIDAD  ·  MÓVIL Y WEB
+  ]
+})
+
+#meta("Lo que ahora es posible", "04")
+
+#pagebreak()
+
+// ============================================================= 05 · cómo se ve
+#head("04 / cómo se ve")
+
+#place(top + left, dx: 110pt, dy: 190pt, {
+  grid(
+    columns: (1.35fr, 1fr), column-gutter: 28pt,
+    {
+      image("assets/panel-entrega.png", width: 100%)
+      v(10pt)
+      text(font: mono, size: 17pt, fill: muted)[UN AVISO · SEIS CLUBS ENTREGADOS]
+    },
+    {
+      image("assets/element-anuncios.png", width: 100%)
+      v(10pt)
+      text(font: mono, size: 17pt, fill: muted)[EL MISMO AVISO, YA EN EL CHAT]
+    },
+  )
+})
+
+#meta("Cómo se ve", "05")
+
+#pagebreak()
+
+// ================================================================ 06 · por qué
+#head("05 / por qué así y no un grupo más")
+
+#place(top + left, dx: 110pt, dy: 250pt, block[
+  #text(font: mono, size: 40pt)[Los datos son de SEA.]
+  #v(30pt)
+  #text(font: mono, size: 40pt)[Sin cuota por usuario: unos 17 €/mes.]
+  #v(30pt)
+  #text(font: mono, size: 40pt)[Y se puede tender un puente a WhatsApp.]
+])
+
+#place(top + left, dx: 110pt, dy: 700pt, {
+  block(width: 1250pt, text(size: 27pt, fill: muted)[
+    No es un grupo más grande: es un sitio propio, donde el histórico no se pierde
+    cuando cambia la junta y el precio no sube cuando entran más socios.
+  ])
+})
+
+#meta("Por qué así", "06")
+
+#pagebreak()
+
+// ================================================================ 07 · cierre
+#place(top + left, dx: 110pt, dy: 250pt, block[
+  #text(font: mono, size: 86pt, fill: ink, tracking: -2pt)[Seis clubs.]
+  #v(20pt)
+  #text(font: mono, size: 86pt, fill: ink, tracking: -2pt)[Un aviso.]
+  #v(20pt)
+  #text(font: mono, size: 86pt, fill: sea, tracking: -2pt)[Ninguna excusa.]
+])
+
+#place(top + left, dx: 118pt, dy: 700pt, {
+  block(width: 150pt, height: 7pt, fill: sea)
+})
+
+#place(top + left, dx: 110pt, dy: 740pt, {
+  text(size: 28pt, fill: muted)[para no enterarse.]
+})
+
+#place(top + right, dx: -110pt, dy: 700pt, block[
+  #set align(right)
+  #text(font: mono, size: 20pt, fill: ink)[seabuilds.com]
+  #v(10pt)
+  #text(font: mono, size: 17pt, fill: muted)[HECHO EN 2 HORAS EN EL HACKATHON]
+])
+
+#meta("SEA Hub · AWS Student Builder Group at UC3M × SEA", "4 dic 2026")

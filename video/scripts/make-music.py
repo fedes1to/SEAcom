@@ -232,30 +232,69 @@ wet[0] = convolve(buffer[0], make_ir(seed=11))
 wet[1] = convolve(buffer[1], make_ir(seed=12))
 mix = buffer + wet * SEND
 
+# --------------------------------------------------------------- ecualización
+
+
+def gentle_eq(x: np.ndarray) -> np.ndarray:
+    """Curva fija muy suave: quita retumbe, despeja medios y abre el aire.
+
+    Sin librerías de audio: máscara de magnitud sobre el espectro.
+    """
+    spec = np.fft.rfft(x, axis=1)
+    freqs = np.maximum(np.fft.rfftfreq(x.shape[1], 1.0 / SR), 1e-6)
+
+    highpass = 1.0 / (1.0 + (32.0 / freqs) ** 2) ** 2          # -24 dB/oct < 32 Hz
+    log_ratio = np.log2(freqs / 320.0)
+    mid_cut = 1.0 - 0.22 * np.exp(-0.5 * (log_ratio / 0.55) ** 2)  # -2 dB en 320 Hz
+    air = 1.0 + 0.22 / (1.0 + (2400.0 / freqs) ** 2)            # +1,7 dB > 2,4 kHz
+
+    return np.fft.irfft(spec * (highpass * mid_cut * air), x.shape[1], axis=1)
+
+
+mix = gentle_eq(mix)
+
 # --------------------------------------------------------- dinámica suave
 
-def compress_blocks(x: np.ndarray, thresh_db: float = -34.0, ratio: float = 2.0,
-                    block_sec: float = 0.02, smooth_sec: float = 0.18) -> np.ndarray:
-    """Compresor estático por bloques (20 ms), vectorizado, sin scipy.
 
-    Baja el factor de cresta para que la pista se oiga sin subir el pico.
+def forward_max(values: np.ndarray, window: int) -> np.ndarray:
+    """Máximo deslizante hacia delante (look-ahead) sin bucles por muestra."""
+    out = values.copy()
+    for shift in range(1, window):
+        out = np.maximum(out, np.roll(values, -shift))
+    return out
+
+
+def bus_compress(
+    x: np.ndarray,
+    thresh_db: float = -12.0,
+    ratio: float = 4.0,
+    block_sec: float = 0.005,
+    look_sec: float = 0.015,
+    release_sec: float = 0.03,
+) -> np.ndarray:
+    """Compresor de bus con ataque instantáneo (look-ahead) y release corto.
+
+    Se aplica sobre la mezcla normalizada a pico 1,0: doma los ataques del
+    piano (lo que dispara el pico) sin comerse el cuerpo, para que la música
+    se oiga a pico -20 dBFS sin resultar casi inaudible.
     """
     block = int(block_sec * SR)
     nblocks = int(math.ceil(x.shape[1] / block))
     padded = np.zeros((2, nblocks * block))
     padded[:, : x.shape[1]] = x
-    frames = padded.reshape(2, nblocks, block)
-    env = np.max(np.abs(frames), axis=(0, 2))
+    env = np.max(np.abs(padded.reshape(2, nblocks, block)), axis=(0, 2))
+    env = forward_max(env, max(1, int(look_sec / block_sec)))
     env_db = 20.0 * np.log10(np.maximum(env, 1e-9))
     gain_db = np.minimum(0.0, (thresh_db - env_db) * (1.0 - 1.0 / ratio))
-    win = max(1, int(smooth_sec / block_sec))
+    win = max(1, int(release_sec / block_sec))
     gain_db = np.convolve(gain_db, np.ones(win) / win, mode="same")
     centers = np.arange(nblocks) * block + block / 2.0
-    g = np.interp(np.arange(x.shape[1]), centers, 10.0 ** (gain_db / 20.0))
-    return x * g
+    gain = np.interp(np.arange(x.shape[1]), centers, 10.0 ** (gain_db / 20.0))
+    return x * gain
 
 
-mix = compress_blocks(mix)
+mix /= np.max(np.abs(mix))
+mix = bus_compress(mix)
 
 # ------------------------------------------------------------ normalización
 
