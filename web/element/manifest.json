@@ -1,0 +1,20 @@
+{
+    "name": "SEA Hub",
+    "short_name": "SEA Hub",
+    "description": "Matrix para los clubs de SEA · Hackathon AWS × SEA · UC3M",
+    "display": "standalone",
+    "theme_color": "#FF462E",
+    "background_color": "#FFFFFF",
+    "start_url": "./",
+    "scope": "./",
+    "icons": [
+        { "src": "/seahub/icon-24.png", "sizes": "24x24", "type": "image/png" },
+        { "src": "/seahub/icon-120.png", "sizes": "120x120", "type": "image/png" },
+        { "src": "/seahub/icon-144.png", "sizes": "144x144", "type": "image/png" },
+        { "src": "/seahub/icon-152.png", "sizes": "152x152", "type": "image/png" },
+        { "src": "/seahub/icon-180.png", "sizes": "180x180", "type": "image/png" },
+        { "src": "/seahub/icon-192.png", "sizes": "192x192", "type": "image/png" },
+        { "src": "/seahub/icon-512.png", "sizes": "512x512", "type": "image/png" },
+        { "src": "/seahub/icon-1024.png", "sizes": "1024x1024", "type": "image/png" }
+    ]
+}

@@ -186,19 +186,25 @@ export const MatrixScene: React.FC = () => {
           <div
             style={{
               position: 'absolute',
-              left: 12,
-              bottom: 12,
-              backgroundColor: C.paper,
-              border: `1px solid ${C.line}`,
-              padding: '5px 8px',
+              left: 0,
+              right: 0,
+              bottom: 0,
+              height: 32,
+              padding: '0 12px',
+              backgroundColor: C.ink,
+              borderTop: '1px solid rgba(255,255,255,0.16)',
+              display: 'flex',
+              alignItems: 'center',
               fontFamily: MONO,
               fontSize: 7.5,
               letterSpacing: '0.1em',
               textTransform: 'uppercase',
-              color: C.ink,
+              color: '#fff',
             }}
           >
+            <span style={{width: 5, height: 5, backgroundColor: C.orange, marginRight: 8}} />
             Tuwunel · entrega real
+            <span style={{marginLeft: 'auto', color: 'rgba(255,255,255,0.6)'}}>18:31</span>
           </div>
         </div>
         <div

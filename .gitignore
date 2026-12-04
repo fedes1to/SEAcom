@@ -8,10 +8,12 @@ auth/whitelist.local.json
 
 # Build / dependencias
 node_modules/
-video/out/
 video/.remotion/
+video/out/still-*.png
+video/out/*.png
 node_modules
 *.mp4
+!video/out/sea-hub.mp4
 *.pdf
 !slides/sea-hub.pdf
 

@@ -223,7 +223,7 @@ export const HookScene: React.FC = () => {
           >
             Homeserver propio · sin federación
             <br />
-            <span style={{color: C.ink}}>Tuwunel {String.fromCharCode(183)} Element Web</span>
+            <span style={{color: C.ink}}>Tuwunel · Element Web</span>
           </div>
         </Reveal>
       </div>

@@ -1,7 +1,6 @@
 import React from 'react';
-import {AbsoluteFill, useCurrentFrame} from 'remotion';
+import {AbsoluteFill, interpolate, useCurrentFrame} from 'remotion';
 import {C, CLUBS, MONO, SANS} from '../theme';
-import {useSceneOpacity} from '../lib';
 import {LineReveal, Reveal, Rule} from '../components/Reveal';
 
 const COLUMNS = [
@@ -23,8 +22,11 @@ const COLUMNS = [
 ];
 
 export const OutroScene: React.FC = () => {
-  const opacity = useSceneOpacity(240, 10, 10);
   const frame = useCurrentFrame();
+  const opacity = interpolate(frame, [0, 10], [0, 1], {
+    extrapolateLeft: 'clamp',
+    extrapolateRight: 'clamp',
+  });
 
   return (
     <AbsoluteFill style={{opacity, fontFamily: SANS}}>
@@ -178,20 +180,22 @@ export const OutroScene: React.FC = () => {
             </div>
           </Reveal>
         ))}
-        <span style={{width: 1, height: 11, backgroundColor: C.line, margin: '0 4px'}} />
         <Reveal start={90} y={10} duration={18}>
-          <div style={{display: 'flex', alignItems: 'center', gap: 7}}>
-            <span style={{width: 6, height: 6, backgroundColor: C.sea}} />
-            <span
-              style={{
-                fontFamily: MONO,
-                fontSize: 9,
-                letterSpacing: '0.13em',
-                color: C.ink,
-              }}
-            >
-              ANUNCIOS SEA
-            </span>
+          <div style={{display: 'flex', alignItems: 'center', gap: 22}}>
+            <span style={{width: 1, height: 11, backgroundColor: C.line}} />
+            <div style={{display: 'flex', alignItems: 'center', gap: 7}}>
+              <span style={{width: 6, height: 6, backgroundColor: C.sea}} />
+              <span
+                style={{
+                  fontFamily: MONO,
+                  fontSize: 9,
+                  letterSpacing: '0.13em',
+                  color: C.ink,
+                }}
+              >
+                ANUNCIOS SEA
+              </span>
+            </div>
           </div>
         </Reveal>
       </div>

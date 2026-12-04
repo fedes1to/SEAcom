@@ -22,6 +22,15 @@ services:
     restart: unless-stopped
     volumes:
       - ./web/config.json:/app/config.json:ro
+      # Marca SEA. Element no expone un tema propio por config.json, pero su
+      # nginx sirve /app como raíz: estos ficheros estáticos se pueden sustituir
+      # sin recompilar el bundle (ver docs/branding.md).
+      - ./web/element/index.html:/app/index.html:ro
+      - ./web/element/manifest.json:/app/manifest.json:ro
+      - ./web/element:/app/seahub:ro
+      - ./brand/sea-mark.svg:/app/themes/element/img/logos/element-logo.svg:ro
+      - ./brand/png/sea-icon-1024.png:/app/themes/element/img/logos/element-app-logo.png:ro
+      - ./web/element/auth-bg.jpg:/app/themes/element/img/backgrounds/lake.jpg:ro
     depends_on:
       tuwunel:
         condition: service_healthy

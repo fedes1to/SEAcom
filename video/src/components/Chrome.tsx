@@ -104,7 +104,7 @@ const BottomBar: React.FC = () => {
           color: C.ink,
         }}
       >
-        <span style={{color: C.sea}}>{String(sceneIndex + 1).padStart(2, '0')}</span>
+        <span style={{color: C.sea}}>{String(sceneIndex).padStart(2, '0')}</span>
         <span style={{color: C.muted}}> / {scene.label}</span>
       </span>
 

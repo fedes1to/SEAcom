@@ -199,12 +199,12 @@ def auth_background_svg() -> str:
   </defs>
   <rect width="1920" height="1080" fill="{PAPER}"/>
   <rect width="1920" height="1080" fill="url(#grid)"/>
-  <g transform="rotate(-10 1710 230)">
-    <rect x="1320" y="-160" width="780" height="780" rx="96" fill="{RED}"/>
-    <path fill="{PAPER}" d="{SEA_PATH}" transform="translate(1320,-161.6) scale(12.1875)"/>
+  <g transform="rotate(-8 1550 230)">
+    <rect x="1240" y="-80" width="620" height="620" rx="76" fill="{RED}"/>
+    <path fill="{PAPER}" d="{SEA_PATH}" transform="translate(1240,-81.3) scale(9.6875)"/>
   </g>
-  <rect x="-180" y="780" width="420" height="420" rx="52" fill="{INK}"/>
-  <path fill="{PAPER}" d="{SEA_PATH}" transform="translate(-180,779.2) scale(6.5625)"/>
+  <rect x="90" y="800" width="260" height="260" rx="32" fill="{INK}"/>
+  <path fill="{PAPER}" d="{SEA_PATH}" transform="translate(90,799.5) scale(4.0625)"/>
 </svg>
 """
 

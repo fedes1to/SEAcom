@@ -70,7 +70,7 @@ const ChatCard: React.FC<{chat: Chat; index: number; overlayAt: number}> = ({
   index,
   overlayAt,
 }) => {
-  const start = 18 + index * 5;
+  const start = 8 + index * 4;
   const p = useSpringIn(start, 24);
   const frame = useCurrentFrame();
   const dim = interpolate(frame, [overlayAt, overlayAt + 14], [1, 0.28], {
@@ -247,24 +247,6 @@ export const ProblemScene: React.FC = () => {
         ))}
       </div>
 
-      <Reveal
-        start={70}
-        y={10}
-        duration={20}
-        style={{
-          position: 'absolute',
-          left: 120,
-          top: 840,
-          fontFamily: MONO,
-          fontSize: 9,
-          letterSpacing: '0.13em',
-          textTransform: 'uppercase',
-          color: C.muted,
-        }}
-      >
-        Mismo aviso · seis hilos distintos · ninguna fuente de verdad
-      </Reveal>
-
       <div
         style={{
           position: 'absolute',
@@ -337,6 +319,31 @@ export const ProblemScene: React.FC = () => {
         >
           La versión buena no está en ningún sitio.
         </div>
+      </div>
+
+      <div
+        style={{
+          position: 'absolute',
+          left: 120,
+          right: 120,
+          top: 812,
+          paddingTop: 16,
+          borderTop: `1px solid ${C.line}`,
+          display: 'flex',
+          alignItems: 'baseline',
+          zIndex: 20,
+          opacity: overlay,
+          fontFamily: MONO,
+          fontSize: 9,
+          letterSpacing: '0.15em',
+          textTransform: 'uppercase',
+          color: C.muted,
+        }}
+      >
+        <span>Mismo aviso · seis hilos distintos</span>
+        <span style={{marginLeft: 'auto', color: C.sea}}>
+          47 mensajes · 6 grupos · 0 fuente de verdad
+        </span>
       </div>
 
     </AbsoluteFill>

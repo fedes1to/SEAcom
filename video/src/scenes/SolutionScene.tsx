@@ -74,10 +74,14 @@ const RoomCard: React.FC<{club: Club; index: number}> = ({club, index}) => {
     [at, at + 3],
     [C.line, C.orange],
   );
-  const flash = interpolate(frame, [at, at + 26], [0.1, 0], {
-    extrapolateLeft: 'clamp', extrapolateRight: 'clamp',
-    easing: Easing.out(Easing.quad),
-  });
+  const flash =
+    frame < at
+      ? 0
+      : interpolate(frame, [at, at + 26], [0.1, 0], {
+          extrapolateLeft: 'clamp',
+          extrapolateRight: 'clamp',
+          easing: Easing.out(Easing.quad),
+        });
   const delivered = frame >= at + 8;
 
   return (
@@ -169,6 +173,17 @@ const RoomCard: React.FC<{club: Club; index: number}> = ({club, index}) => {
               }}
             >
               {NOTICE.body}
+            </div>
+            <div
+              style={{
+                marginTop: 6,
+                fontFamily: MONO,
+                fontSize: 8,
+                letterSpacing: '0.06em',
+                color: C.muted,
+              }}
+            >
+              — SEA Hub
             </div>
           </div>
         ) : (

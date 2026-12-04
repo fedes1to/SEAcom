@@ -259,7 +259,7 @@
   place(top + left, dx: M, dy: 742pt, block(width: CW, {
     place(top + left, dx: 0pt, dy: 0pt, label("El mensaje, literalmente · uno por room", size: 11pt, col: ink3, track: 0.14em))
     place(top + left, dx: 0pt, dy: 26pt, block(width: CW, height: 150pt, fill: wash, inset: (x: 24pt, y: 18pt), text(font: mono, size: 15pt, fill: ink, leading: 1.5)[
-      PUT /_matrix/client/v3/rooms/\{roomId\}/send/m.room.message/\{txnId\} \
+      PUT /\_matrix/client/v3/rooms/\{roomId\}/send/m.room.message/\{txnId\} \
       \{ "msgtype": "m.text", "body": "Cambio de aula: la sesión pasa a la 0.A.07" \}
     ]))
   }))
@@ -283,7 +283,7 @@
   place(top + left, dx: M + 636pt, dy: 300pt, block(width: 268pt, height: 250pt, step("03", "Comprobar", [El room recibe el mensaje; el panel marca el ✓ de cada room.])))
 
   // nota de demo en directo
-  place(top + left, dx: M, dy: 596pt, block(width: 940pt, stroke: (left: 4pt + red), inset: (left: 22pt), {
+  place(top + left, dx: M, dy: 536pt, block(width: 940pt, stroke: (left: 4pt + red), inset: (left: 22pt), {
     place(top + left, dx: 0pt, dy: 8pt, label("En directo", size: 11pt, col: red, track: 0.16em))
     place(top + left, dx: 0pt, dy: 32pt, block(width: 900pt, text(size: 27pt, weight: "medium", leading: 1.25)[
       «Cambio de aula: la sesión del viernes pasa a la 0.A.07». Un aviso, tres clubs y el transversal.
@@ -293,7 +293,7 @@
     ]))
   }))
 
-  place(top + left, dx: M, dy: 800pt, block(width: 940pt, text(size: 16pt, fill: ink2, leading: 1.45)[
+  place(top + left, dx: M, dy: 748pt, block(width: 940pt, text(size: 16pt, fill: ink2, leading: 1.45)[
     *Qué mirar:* que el mensaje aparece sin recargar, que el room es el correcto y que el archivo del panel guarda la entrega y la hora.
   ]))
 
@@ -326,7 +326,7 @@
     ("01", "Protocolo abierto", "Matrix es un estándar abierto. Hoy el servidor es Tuwunel; mañana Synapse o Dendrite. Los clientes no cambian."),
     ("02", "Soberanía del dato", "Rooms, mensajes, miembros y auditoría viven en el servidor de la asociación. RGPD sin terceros de por medio."),
     ("03", "Cifrado E2E", "Megolm/Olm por room y opcional. El homeserver guarda el mensaje, pero no puede leerlo."),
-    ("04", "Cuentas de la asociación", [@ana.uc3m.es no es un móvil: sobrevive a la graduación y al cambio de número.]),
+    ("04", "Cuentas de la asociación", [`@ana.uc3m.es` no es un móvil: sobrevive a la graduación y al cambio de número.]),
     ("05", "Clientes de primera", "Element Web, Element móvil y Element X. No hay que escribir ni mantener un cliente propio."),
     ("06", "Una API, no un hack", "El hub publica con la Client-Server API y su propio token: es un usuario más. Bots y scripts sin puertas traseras."),
     ("07", "Federación opcional", [Hoy `federation.enable = false`: red privada. Abrirla con otras asociaciones es una línea.]),
@@ -364,49 +364,64 @@
     place(top + left, dx: 0pt, dy: 76pt, block(width: 880pt, text(size: 17.5pt, fill: ink2, leading: 1.45, b)))
   }
 
-  place(top + left, dx: M, dy: 296pt, block(width: 900pt, height: 150pt, layer("CAPA 1 — LA QUE NO DEJA LLEGAR", "Consentimiento Internal", [
+  place(top + left, dx: M, dy: 292pt, block(width: 900pt, height: 150pt, layer("CAPA 1 — LA QUE NO DEJA LLEGAR", "Consentimiento Internal", [
     Si UC3M usa Google Workspace, la pantalla de consentimiento se marca como *Internal*: Google rechaza a quien no es del dominio y aquí no llega ni una petición.
   ])))
-  place(top + left, dx: M, dy: 456pt, block(width: 900pt, height: 150pt, layer("CAPA 2 — LA QUE SIEMPRE ESTÁ", "Gatekeeper cada 15 s", [
+  place(top + left, dx: M, dy: 452pt, block(width: 900pt, height: 150pt, layer("CAPA 2 — LA QUE SIEMPRE ESTÁ", "Gatekeeper cada 15 s", [
     Revisa los miembros de los rooms y expulsa a las cuentas de Google que no están en `auth/whitelist.json`. Deja rastro en `data/gatekeeper.jsonl`.
   ])))
 
-  place(top + left, dx: M, dy: 640pt, block(width: 900pt, stroke: (left: 4pt + ink), inset: (left: 22pt), {
-    place(top + left, dx: 0pt, dy: 6pt, block(width: 860pt, text(size: 18pt, leading: 1.5)[
+  place(top + left, dx: M, dy: 622pt, block(width: 900pt, stroke: (left: 4pt + ink), inset: (left: 22pt), {
+    place(top + left, dx: 0pt, dy: 6pt, block(width: 856pt, text(size: 17.5pt, leading: 1.5)[
       Un homeserver no sabe imponer «solo estos emails»: si el proveedor puede crear cuentas, crea cuentas.
-      Por eso la whitelist se aplica en dos capas y no en una. Los IDs se derivan del email, así que el dominio institucional se ve a simple vista en cada room.
+      Por eso la whitelist se aplica en dos capas y no en una. Los IDs salen del email, así que el dominio institucional se ve a simple vista en cada room.
+    ]))
+  }))
+
+  // lo que se ve en el demo
+  place(top + left, dx: M, dy: 812pt, block(width: 900pt, {
+    hline(0pt, 0pt, 900pt, col: ink, t: 1.2pt)
+    place(top + left, dx: 0pt, dy: 16pt, label("Lo que se ve en el demo", size: 11pt, col: red, track: 0.16em))
+    place(top + left, dx: 0pt, dy: 40pt, block(width: 880pt, text(size: 19pt, leading: 1.45)[
+      Entra una cuenta de Google de fuera y, en menos de 15 segundos, está fuera de todos los rooms con el motivo escrito en el log.
     ]))
   }))
 
   // panel de configuración
-  place(top + left, dx: 1120pt, dy: 250pt, block(width: 696pt, height: 616pt, stroke: 0.8pt + hair, {
-    place(top + left, dx: 0pt, dy: 0pt, block(width: 696pt, height: 40pt, fill: ink))
-    place(left + horizon, dx: 18pt, dy: 20pt, text(font: mono, size: 11pt, fill: paper, tracking: 0.14em)[CONFIGURACIÓN REAL])
+  place(top + left, dx: 1120pt, dy: 246pt, block(width: 696pt, height: 570pt, stroke: 0.8pt + hair, {
+    place(top + left, dx: -1pt, dy: -1pt, block(width: 698pt, height: 41pt, fill: ink))
+    place(top + left, dx: 21pt, dy: 12pt, text(font: mono, size: 11pt, fill: paper, tracking: 0.14em)[CONFIGURACIÓN REAL])
 
-    place(top + left, dx: 22pt, dy: 62pt, block(width: 650pt, text(font: mono, size: 13.5pt, fill: ink, leading: 1.55)[
+    place(top + left, dx: 22pt, dy: 58pt, block(width: 650pt, text(font: mono, size: 13.5pt, fill: ink, leading: 1.6)[
       `[[global.identity_provider]]` \
       `brand = "google"` \
       `client_id = "…apps.googleusercontent.com"`
     ]))
-    hline(1120pt + 22pt, 250pt + 158pt, 650pt)
-    place(top + left, dx: 22pt, dy: 176pt, text(font: mono, size: 11pt, fill: ink3, tracking: 0.12em)[EL ID SALE DEL EMAIL])
-    place(top + left, dx: 22pt, dy: 198pt, text(font: mono, size: 15.5pt, weight: "bold", "@ana.uc3m.es:seabuilds.local"))
 
-    hline(1120pt + 22pt, 250pt + 246pt, 650pt)
-    place(top + left, dx: 22pt, dy: 264pt, text(font: mono, size: 11pt, fill: ink3, tracking: 0.12em)[WHITELIST · 7 DOMINIOS])
-    place(top + left, dx: 22pt, dy: 288pt, block(width: 650pt, text(font: mono, size: 13pt, fill: ink2, leading: 1.6)[
-      uc3m.es · alumnos.uc3m.es · upm.es · icade.es \
-      ucjc.edu · ucm.es · cunef.edu
+    place(top + left, dx: 22pt, dy: 152pt, line(length: 650pt, stroke: 0.8pt + hair))
+    place(top + left, dx: 22pt, dy: 168pt, text(font: mono, size: 11pt, fill: ink3, tracking: 0.12em)[EL ID SALE DEL EMAIL])
+    place(top + left, dx: 22pt, dy: 190pt, text(font: mono, size: 15.5pt, weight: "bold", "@ana.uc3m.es:seabuilds.local"))
+
+    place(top + left, dx: 22pt, dy: 232pt, line(length: 650pt, stroke: 0.8pt + hair))
+    place(top + left, dx: 22pt, dy: 248pt, text(font: mono, size: 11pt, fill: ink3, tracking: 0.12em)[WHITELIST · 7 DOMINIOS])
+    place(top + left, dx: 22pt, dy: 271pt, block(width: 650pt, text(font: mono, size: 13pt, fill: ink2, leading: 1.65)[
+      uc3m.es · alumnos.uc3m.es · upm.es · icade.es \ ucjc.edu · ucm.es · cunef.edu
     ]))
-    place(top + left, dx: 22pt, dy: 350pt, block(width: 650pt, text(size: 14.5pt, fill: ink2, leading: 1.4)[
-      La lista la edita la asociación. No hay que pedir permiso a ningún proveedor para añadir o quitar un club.
+    place(top + left, dx: 22pt, dy: 326pt, block(width: 630pt, text(size: 14pt, fill: ink2, leading: 1.4)[
+      La lista la edita la asociación: añadir o quitar un club no depende de ningún proveedor.
     ]))
 
-    hline(1120pt + 22pt, 250pt + 424pt, 650pt)
-    place(top + left, dx: 22pt, dy: 442pt, text(font: mono, size: 11pt, fill: ink3, tracking: 0.12em)[AUDITORÍA])
-    place(top + left, dx: 22pt, dy: 466pt, block(width: 650pt, text(font: mono, size: 13pt, fill: ink2, leading: 1.55)[
+    place(top + left, dx: 22pt, dy: 386pt, line(length: 650pt, stroke: 0.8pt + hair))
+    place(top + left, dx: 22pt, dy: 402pt, text(font: mono, size: 11pt, fill: ink3, tracking: 0.12em)[ENTRADA])
+    place(top + left, dx: 22pt, dy: 424pt, block(width: 650pt, text(font: mono, size: 12.5pt, fill: ink2, leading: 1.6)[
+      «Continuar con Google» · OIDC \ usuario y contraseña de la base de datos
+    ]))
+
+    place(top + left, dx: 22pt, dy: 486pt, line(length: 650pt, stroke: 0.8pt + hair))
+    place(top + left, dx: 22pt, dy: 502pt, text(font: mono, size: 11pt, fill: ink3, tracking: 0.12em)[AUDITORÍA · JSONL])
+    place(top + left, dx: 22pt, dy: 524pt, block(width: 650pt, text(font: mono, size: 12.5pt, fill: ink2, leading: 1.6)[
       {"ts": "…", "event": "kick", "room": "…", \
-      #h(48pt) "reason": "not in whitelist"}
+      #h(22pt)"reason": "not in whitelist"}
     ]))
   }))
 })
@@ -417,44 +432,35 @@
 #slide(8, "Despliegue", {
   place(top + left, dx: M, dy: 140pt, block(width: 1400pt, h1("El mismo hub, con el transporte de AWS")))
 
-  place(top + left, dx: M, dy: 292pt, block(width: 620pt, text(size: 20pt, fill: ink2, leading: 1.5)[
-    El reparto es sencillo: el transporte (homeserver, SFU, cliente) en cómputo, y el hub
-    (publicación, índice y avisos por email) en servicios gestionados.
+  place(top + left, dx: M, dy: 286pt, block(width: 620pt, text(size: 19pt, fill: ink2, leading: 1.5)[
+    El transporte (homeserver, SFU, cliente) pide cómputo; el hub (publicación, índice y avisos por email)
+    encaja en servicios gestionados. La API no cambia: el panel es el mismo.
   ]))
 
-  // flujo
-  let fnum(x, y, n) = place(top + left, dx: x, dy: y, text(font: mono, size: 11pt, weight: "bold", fill: red, n))
-  place(top + left, dx: M, dy: 440pt, block(width: 620pt, height: 420pt, {
-    hline(0pt, 0pt, 620pt)
-    place(top + left, dx: 0pt, dy: 16pt, text(font: mono, size: 17pt, weight: "bold")[UN AVISO, EN AWS])
-    place(top + left, dx: 0pt, dy: 60pt, text(font: mono, size: 14pt, fill: ink2)[panel] )
-    place(top + left, dx: 120pt, dy: 54pt, arrow(44pt, col: ink3))
-    place(top + left, dx: 176pt, dy: 60pt, text(font: mono, size: 14pt, fill: ink2)[Lambda + Function URL])
-    place(top + left, dx: 0pt, dy: 104pt, text(size: 15pt, fill: ink2, leading: 1.45)[
-      La invocación escribe el índice en DynamoDB y publica un `m.room.message` por room.
-    ])
-    place(top + left, dx: 0pt, dy: 158pt, text(font: mono, size: 14pt, fill: ink2)[DynamoDB] )
-    place(top + left, dx: 120pt, dy: 152pt, arrow(44pt, col: ink3))
-    place(top + left, dx: 176pt, dy: 158pt, text(font: mono, size: 14pt, fill: ink2)[entrega por room])
-    place(top + left, dx: 0pt, dy: 210pt, text(font: mono, size: 14pt, fill: ink2)[SES])
-    place(top + left, dx: 120pt, dy: 204pt, arrow(44pt, col: ink3))
-    place(top + left, dx: 176pt, dy: 210pt, text(font: mono, size: 14pt, fill: ink2)[digest a quien no está en Matrix])
-    hline(0pt, 280pt, 620pt)
-    place(top + left, dx: 0pt, dy: 296pt, text(size: 15.5pt, fill: ink2, leading: 1.45)[
-      Hoy esto corre en Docker en una máquina. El reparto de arriba es el que se lleva a AWS sin reescribir nada: la API es la misma.
-    ])
+  let fbox(y, n, t, b) = place(top + left, dx: 0pt, dy: y, block(width: 620pt, height: 84pt, stroke: 0.8pt + hair, {
+    place(top + left, dx: 16pt, dy: 16pt, text(font: mono, size: 11pt, weight: "bold", fill: red, n))
+    place(top + left, dx: 52pt, dy: 12pt, text(font: mono, size: 14.5pt, weight: "bold", upper(t)))
+    place(top + left, dx: 52pt, dy: 38pt, block(width: 546pt, text(size: 14pt, fill: ink2, b)))
   }))
 
-  // tabla
+  place(top + left, dx: M, dy: 400pt, block(width: 620pt, height: 340pt, {
+    fbox(0pt, "01", "Panel de avisos", "Título, cuerpo y clubs. Un `POST` con el token del hub.")
+    place(top + left, dx: 300pt, dy: 88pt, line(start: (0pt, 0pt), end: (0pt, 26pt), stroke: 1.2pt + ink3))
+    fbox(114pt, "02", "Lambda + Function URL", "Fan-out: escribe el índice y publica un mensaje por room.")
+    place(top + left, dx: 300pt, dy: 202pt, line(start: (0pt, 0pt), end: (0pt, 26pt), stroke: 1.2pt + ink3))
+    fbox(228pt, "03", "Destinos", "Rooms de Matrix · DynamoDB · SES para quien no está en Matrix.")
+  }))
+
+  // tabla de servicios
   let row(name, desc, tag) = (
-    table.cell(align: left, inset: (x: 0pt, y: 18pt), text(font: mono, size: 15pt, weight: "bold", name)),
-    table.cell(align: left, inset: (x: 0pt, y: 18pt), text(size: 15.5pt, fill: ink2, leading: 1.35, desc)),
-    table.cell(align: left, inset: (x: 0pt, y: 18pt), text(font: mono, size: 11pt, fill: ink3, tracking: 0.1em, upper(tag))),
+    table.cell(align: left, inset: (x: 0pt, y: 20pt), text(font: mono, size: 14.5pt, weight: "bold", name)),
+    table.cell(align: left, inset: (x: 0pt, y: 20pt), text(size: 15pt, fill: ink2, leading: 1.35, desc)),
+    table.cell(align: left, inset: (x: 0pt, y: 20pt), text(font: mono, size: 10.5pt, fill: ink3, tracking: 0.1em, upper(tag))),
   )
 
-  place(top + left, dx: 800pt, dy: 292pt, block(width: 1016pt, {
+  place(top + left, dx: 800pt, dy: 286pt, block(width: 1016pt, {
     table(
-      columns: (230pt, 546pt, 200pt),
+      columns: (214pt, 562pt, 240pt),
       stroke: (x, y) => if y == 0 { (top: 1.2pt + ink) } else { (top: 0.8pt + hair) },
       inset: (x: 0pt),
       table.header(
@@ -462,18 +468,27 @@
         table.cell(align: left, inset: (x: 0pt, y: 12pt), text(font: mono, size: 10.5pt, fill: ink3, tracking: 0.14em)[PARA QUÉ]),
         table.cell(align: left, inset: (x: 0pt, y: 12pt), text(font: mono, size: 10.5pt, fill: ink3, tracking: 0.14em)[TRAMO]),
       ),
-      ..row("EC2", [Tuwunel + LiveKit detrás de Caddy. El único coste fijo del sistema.], "cómputo"),
-      ..row("S3 + CloudFront", [Element estático y los assets del panel, servidos desde el borde.], "estático"),
-      ..row("Lambda + API Gateway", [Fan-out del aviso: una invocación por publicación, sin servidor que mantener.], "serverless"),
-      ..row("DynamoDB", [Índice de avisos y estado de entrega por room.], "datos"),
+      ..row("EC2", [Tuwunel + LiveKit detrás de Caddy.], "cómputo"),
+      ..row("S3 + CloudFront", [Element estático y los assets del panel.], "estático"),
+      ..row("Lambda + API Gateway", [Fan-out del aviso: una invocación por publicación.], "serverless"),
+      ..row("DynamoDB", [Índice de avisos y entrega por room.], "datos"),
       ..row("SES", [Digest por email para los clubs que aún no están en Matrix.], "email"),
     )
   }))
 
-  place(top + left, dx: 800pt, dy: 830pt, block(width: 1016pt, text(size: 15pt, fill: ink2, leading: 1.45)[
-    *Coste:* free tier en Lambda, DynamoDB, SES, S3 y CloudFront. Lo único que se paga es la instancia,
-    y no hay licencias por usuario ni límite de rooms.
+  place(top + left, dx: 800pt, dy: 700pt, block(width: 1016pt, text(size: 15pt, fill: ink2, leading: 1.45)[
+    *Hoy* esto corre en Docker en una máquina. *En AWS* se reparte así, sin reescribir el panel: la API es la misma.
   ]))
+
+  // tres cifras
+  let cifra(x, num, cap) = place(top + left, dx: x, dy: 848pt, block(width: 500pt, {
+    place(top + left, dx: 0pt, dy: 0pt, text(font: mono, size: 68pt, weight: "bold", num))
+    place(top + left, dx: 0pt, dy: 88pt, block(width: 480pt, text(size: 15pt, fill: ink2, leading: 1.4, cap)))
+  }))
+  hline(M, 824pt, CW, col: ink, t: 1.2pt)
+  cifra(M, "0 €", [de licencias: todo el software del hub es open source.])
+  cifra(M + 560pt, "6", [servicios gestionados dentro del free tier de AWS.])
+  cifra(M + 1120pt, "1", [instancia fija. Es el único coste mensual que no es cero.])
 })
 
 // ============================================================
@@ -483,8 +498,8 @@
   place(top + left, dx: M, dy: 136pt, block(width: 1400pt, h1("Por qué esto y no Slack, WhatsApp o Discord", size: 42pt)))
 
   let hc(s, hi: false) = table.cell(align: left, inset: (x: 0pt, y: 14pt), text(font: mono, size: 10.5pt, fill: if hi { red } else { ink3 }, weight: if hi { "bold" } else { "regular" }, tracking: 0.14em, upper(s)))
-  let rc(s, hi: false) = table.cell(align: left, inset: (x: 0pt, y: 16pt), text(size: 15.5pt, fill: if hi { ink } else { ink2 }, weight: if hi { "medium" } else { "regular" }, leading: 1.3, s))
-  let rk(s) = table.cell(align: left, inset: (x: 0pt, y: 16pt), text(font: mono, size: 11.5pt, fill: ink, tracking: 0.08em, upper(s)))
+  let rc(s, hi: false) = table.cell(align: left, inset: (x: 0pt, y: 22pt), text(size: 15.5pt, fill: if hi { ink } else { ink2 }, weight: if hi { "medium" } else { "regular" }, leading: 1.3, s))
+  let rk(s) = table.cell(align: left, inset: (x: 0pt, y: 22pt), text(font: mono, size: 11.5pt, fill: ink, tracking: 0.08em, upper(s)))
 
   place(top + left, dx: M, dy: 286pt, block(width: CW, {
     table(
@@ -508,7 +523,7 @@
     )
   }))
 
-  place(top + left, dx: M, dy: 872pt, block(width: 1400pt, stroke: (left: 4pt + red), inset: (left: 24pt), text(size: 19pt, leading: 1.45)[
+  place(top + left, dx: M, dy: 848pt, block(width: 1400pt, stroke: (left: 4pt + red), inset: (left: 24pt), text(size: 19pt, leading: 1.45)[
     Slack es mejor producto que Matrix y no hace falta disimularlo. Lo que no puede darte es que el dato,
     la identidad y las reglas sean de la asociación. Eso no se compra: se monta.
   ]))
@@ -535,7 +550,7 @@
   })
 
   place(top + left, dx: M, dy: 286pt, block(width: 528pt, height: 500pt, col("Ya corre", "Hoy", (
-    "Tuwunel y Element tras Caddy, en `:8080`.",
+    [Tuwunel y Element tras Caddy, en `:8080`.],
     "6 clubs y el room transversal, con seed reproducible.",
     "Panel con fan-out, acuse por room y archivo.",
     "Google OIDC y gatekeeper con auditoría en JSONL.",
@@ -557,7 +572,8 @@
   place(top + left, dx: M, dy: 850pt, block(width: CW, {
     hline(0pt, 0pt, CW, col: ink, t: 1.2pt)
     place(top + left, dx: 0pt, dy: 16pt, block(width: 900pt, text(size: 16pt, fill: ink2, leading: 1.4)[
-      *Coste objetivo:* 1 instancia pequeña + free tier. *Sin licencias*, sin límite de usuarios y sin pedir cuota a los clubs.
+      *Coste objetivo:* 1 instancia pequeña + free tier. *Sin licencias*, sin límite de usuarios y sin pedir cuota a los clubs.\
+      *Lo que no vamos a hacer:* cobrar por club, cerrar el código ni mudar los datos a un proveedor.
     ]))
   }))
 })
@@ -582,7 +598,7 @@
 
   place(top + left, dx: M, dy: 800pt, block(width: 860pt, {
     hline(0pt, 0pt, 860pt, col: ink, t: 1.2pt)
-    place(top + left, dx: 0pt, dy: 16pt, label("Preguntas", size: 11pt, col: red, track: 0.16em))
+    place(top + left, dx: 0pt, dy: 16pt, label("Por dentro", size: 11pt, col: red, track: 0.16em))
     place(top + left, dx: 140pt, dy: 12pt, block(width: 700pt, text(size: 15pt, fill: ink3, leading: 1.4)[
       Tuwunel · Element · Caddy · LiveKit · gatekeeper · Lambda · DynamoDB · SES
     ]))

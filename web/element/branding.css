@@ -1,0 +1,80 @@
+/* SEA Hub — capa de marca sobre Element Web.
+ *
+ * Se carga desde web/element/index.html después de bundle.css y de los temas,
+ * así que puede pisar los tokens de Compound y los detalles de la pantalla de
+ * acceso. No toca el bundle de Element: si la imagen del contenedor cambia de
+ * versión, revisa index.html (ver docs/branding.md).
+ */
+
+/* 1. Acento de la interfaz: el verde de Element pasa a rojo SEA.
+ *    Usamos un rojo algo más oscuro para texto pequeño (contraste AA sobre
+ *    blanco) y el rojo de marca para superficies. */
+:root,
+.cpd-theme-light,
+.cpd-theme-dark {
+  --cpd-color-text-action-accent: #d93a24;
+  --cpd-color-icon-accent-tertiary: #d93a24;
+  --cpd-color-text-link-external: #c23a28;
+}
+
+.cpd-theme-dark {
+  --cpd-color-text-action-accent: #ff7a66;
+  --cpd-color-icon-accent-tertiary: #ff7a66;
+  --cpd-color-text-link-external: #ff9b8c;
+}
+
+::selection {
+  background: #ff462e;
+  color: #ffffff;
+}
+
+/* 2. Pantalla de acceso / bienvenida.
+ *    La imagen de fondo (retícula + placas SEA) se monta como lake.jpg; el
+ *    color de respaldo evita un flash oscuro mientras carga. */
+.mx_AuthPage,
+.mx_AuthPage_modalBlur {
+  background-color: #ffffff !important;
+  /* URL propia (no lake.jpg) para no depender de la caché del navegador. */
+  background-image: url("/seahub/auth-bg.jpg") !important;
+  background-position: center center !important;
+  background-size: cover !important;
+}
+
+/* Titulares en mono, como en la marca. */
+.mx_AuthPage h1,
+.mx_AuthPage h2,
+.mx_DefaultWelcome h1 {
+  font-family: "Fira Code", "SF Mono", ui-monospace, monospace !important;
+  letter-spacing: -0.02em;
+}
+
+/* Botón principal del login y del welcome en rojo SEA. */
+.mx_Login_submit,
+.mx_DefaultWelcome_buttons [data-kind="primary"] {
+  background-color: #ff462e !important;
+  border-color: #ff462e !important;
+  color: #ffffff !important;
+}
+
+.mx_Login_submit:hover,
+.mx_DefaultWelcome_buttons [data-kind="primary"]:hover {
+  background-color: #e23a24 !important;
+  border-color: #e23a24 !important;
+}
+
+/* El logo del welcome apunta a element.io en el bundle: lo dejamos como
+ * imagen de marca, sin sacar al usuario de la instancia. */
+.mx_DefaultWelcome_logo {
+  pointer-events: none;
+}
+
+/* Instancia cerrada: el alta de cuentas la hace scripts/seed.py. */
+.mx_DefaultWelcome_buttons a[href="#/register"] {
+  display: none !important;
+}
+
+/* Fuera el pie de Element (Blog / Mastodon / GitHub / Powered by Matrix):
+ * en un producto propio no pinta nada. */
+.mx_AuthFooter {
+  display: none !important;
+}
