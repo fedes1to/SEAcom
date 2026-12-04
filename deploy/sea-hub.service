@@ -1,0 +1,18 @@
+[Unit]
+Description=SEA Hub (Tuwunel + Element + Caddy + LiveKit)
+Requires=docker.service
+After=docker.service network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+WorkingDirectory=/opt/sea-hub
+ExecStart=/usr/bin/docker compose -f docker-compose.yml -f deploy/aws.override.yml up -d --remove-orphans
+ExecStop=/usr/bin/docker compose -f docker-compose.yml -f deploy/aws.override.yml down
+TimeoutStartSec=0
+Restart=on-failure
+RestartSec=10
+
+[Install]
+WantedBy=multi-user.target

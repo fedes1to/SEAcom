@@ -370,14 +370,19 @@ footer{padding:36px 28px;display:flex;gap:18px;flex-wrap:wrap;justify-content:sp
   <table>
     <thead><tr><th>Servicio</th><th>Para qué</th></tr></thead>
     <tbody>
-      <tr><td class="mono">EC2 t3.small</td><td>Homeserver, Element, LiveKit, Caddy y el panel</td></tr>
+      <tr><td class="mono">EC2 t3.small</td><td>Todo: homeserver, Element, LiveKit, Caddy y el panel</td></tr>
       <tr><td class="mono">Elastic IP</td><td>Dirección fija para DNS y para el SFU</td></tr>
       <tr><td class="mono">EBS 20 GB</td><td>RocksDB del homeserver + snapshots</td></tr>
-      <tr><td class="mono">S3 + CloudFront</td><td>Opcional: servir Element como estáticos en el borde</td></tr>
-      <tr><td class="mono">Lambda + DynamoDB</td><td>Opcional: fan-out gestionado y archivo de entregas</td></tr>
-      <tr><td class="mono">SES</td><td>Digest por email para quien no está en Matrix</td></tr>
+      <tr><td class="mono">Security Group</td><td>443/tcp, 7881/tcp y 50000–50100/udp (media)</td></tr>
+      <tr><td class="mono">SES</td><td>Opcional: digest por email para quien no está en Matrix</td></tr>
     </tbody>
   </table>
+  <div class="note" style="margin-top:24px">
+    <b>Una sola instancia</b><br>
+    No hace falta balanceador ni almacenamiento aparte: <code>deploy/bootstrap.sh</code> instala Docker,
+    escribe el <code>.env</code>, levanta el stack e instala los tres servicios de <code>systemd</code>.
+    Caddy pide el certificado solo con poner el dominio en <code>SEA_SITE</code>.
+  </div>
   <p style="margin-top:24px"><a class="btn" href="./aws-deploy.md">Guía completa de despliegue →</a></p>
 </section>
 

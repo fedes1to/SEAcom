@@ -54,7 +54,7 @@
 // cabecera común
 #let head(n, kicker, badge: true) = {
   hline(M, 100pt, CW)
-  place(top + left, dx: M, dy: 58pt, text(font: mono, size: 15pt, weight: "bold", fill: red, n))
+  place(top + left, dx: M, dy: 58pt, text(font: mono, size: 15pt, weight: "bold", fill: red, if n < 10 { "0" + str(n) } else { str(n) }))
   place(top + left, dx: M + 48pt, dy: 58pt, label(kicker, size: 15pt, col: ink, track: 0.18em))
   if badge {
     place(top + right, dx: -M, dy: 58pt, label("AWS Student Builder Group at UC3M × SEA", size: 11.5pt, col: ink3, track: 0.12em))
@@ -79,24 +79,28 @@
 })
 
 // caja de diagrama
-#let dbox(num, titulo, cuerpo, accent: ink) = block(
-  width: 100%, height: 100%, stroke: 0.8pt + hair, inset: 0pt,
+#let dbox(num, titulo, cuerpo, foot: none, accent: ink, alto: 250pt) = block(
+  width: 100%, height: alto, stroke: 0.8pt + hair, inset: 0pt,
   {
     place(top + left, dx: 0pt, dy: 0pt, rect(width: 100%, height: 3pt, fill: accent))
     place(top + left, dx: 20pt, dy: 22pt, text(font: mono, size: 12pt, weight: "bold", fill: red, num))
-    place(top + left, dx: 20pt, dy: 46pt, text(font: mono, size: 19pt, weight: "bold", upper(titulo)))
-    place(top + left, dx: 20pt, dy: 88pt, block(width: 100% - 40pt, text(size: 15.5pt, fill: ink2, leading: 0.5em, cuerpo)))
+    place(top + left, dx: 20pt, dy: 46pt, text(font: mono, size: 18pt, weight: "bold", upper(titulo)))
+    place(top + left, dx: 20pt, dy: 88pt, block(width: 100% - 40pt, text(size: 15pt, fill: ink2, leading: 1.45, cuerpo)))
+    if foot != none {
+      place(top + left, dx: 20pt, dy: alto - 52pt, line(length: 100% - 40pt, stroke: 0.8pt + hair))
+      place(top + left, dx: 20pt, dy: alto - 36pt, text(font: mono, size: 11.5pt, fill: ink3, foot))
+    }
   }
 )
 
 // pastilla de room
 #let chip(name, hi: false) = block(
-  width: 100%, height: 38pt,
+  width: 100%, height: 32pt,
   fill: if hi { ink } else { paper },
   stroke: 0.8pt + (if hi { ink } else { hair }),
   {
-    place(left + horizon, dx: 13pt, text(font: mono, size: 14.5pt, fill: if hi { paper } else { ink }, name))
-    place(right + horizon, dx: -12pt, text(font: mono, size: 13pt, fill: if hi { red } else { red }, "✓"))
+    place(left + horizon, dx: 12pt, text(font: mono, size: 13.5pt, fill: if hi { paper } else { ink }, name))
+    place(right + horizon, dx: -11pt, text(font: mono, size: 12pt, fill: if hi { paper } else { red }, "✓"))
   }
 )
 
@@ -130,7 +134,7 @@
     place(top + right, dx: 0pt, dy: 26pt, text(font: mono, size: 132pt, weight: "bold", fill: ink, "06"))
     place(top + right, dx: 0pt, dy: 190pt, block(width: 300pt, text(font: mono, size: 13pt, fill: ink2, tracking: 0.12em)[COMUNICACIÓN ENTRE CLUBS]))
     place(top + right, dx: 0pt, dy: 236pt, block(width: 300pt, text(size: 15pt, fill: ink3, leading: 1.35)[
-      El reto pedía avisos y canales entre los clubs. Esto es lo que hay detrás.
+      El reto pedía avisos entre clubs. La respuesta: un homeserver propio y un panel que publica en él.
     ]))
   }, width: 300pt, height: 300pt))
 
@@ -156,7 +160,7 @@
 //  02 · EL PROBLEMA
 // ============================================================
 #slide(2, "El problema", {
-  place(top + left, dx: M, dy: 140pt, block(width: 1500pt, h1("Seis clubs, un grupo por club y ningún sitio donde mirar")))
+  place(top + left, dx: M, dy: 140pt, block(width: 1500pt, h1("Seis clubs, seis grupos y ningún sitio donde mirar")))
 
   place(top + left, dx: M, dy: 316pt, block(width: 1120pt, text(size: 23pt, fill: ink2, leading: 1.5)[
     Cada club vive en su grupo de WhatsApp. La información importante no se pierde por mala
@@ -219,37 +223,46 @@
 #slide(4, "Cómo funciona", {
   place(top + left, dx: M, dy: 140pt, block(width: 1400pt, h1("El panel habla Matrix. Matrix habla con los rooms")))
 
-  place(top + left, dx: M, dy: 292pt, block(width: 380pt, height: 300pt, dbox("01", "Panel de avisos", [Título, cuerpo y clubs.\ `POST` contra la API de Matrix.\ HTML + JS, sin build.], accent: red)))
-  place(top + left, dx: M + 380pt, dy: 292pt, block(width: 76pt, height: 300pt, place(center + horizon, arrow(56pt))))
-  place(top + left, dx: M + 456pt, dy: 292pt, block(width: 380pt, height: 300pt, dbox("02", "Caddy · :8080", [Un solo origin.\ `/_matrix/*` → homeserver.\ El resto → Element.], accent: ink)))
-  place(top + left, dx: M + 836pt, dy: 292pt, block(width: 76pt, height: 300pt, place(center + horizon, arrow(56pt))))
-  place(top + left, dx: M + 912pt, dy: 292pt, block(width: 380pt, height: 300pt, dbox("03", "Tuwunel", [Homeserver Matrix en Rust.\ Sin federación · SQLite.\ OIDC con Google.], accent: ink)))
-  place(top + left, dx: M + 1292pt, dy: 292pt, block(width: 76pt, height: 300pt, place(center + horizon, arrow(56pt))))
+  place(top + left, dx: M, dy: 282pt, block(width: 380pt, height: 250pt, dbox("01", "Panel de avisos", [Título, cuerpo y clubs.\ `POST` contra la API de Matrix.\ HTML + JS, sin build.], foot: "usuario hub · token propio", accent: red)))
+  place(top + left, dx: M + 380pt, dy: 282pt, block(width: 76pt, height: 250pt, place(center + horizon, arrow(56pt))))
+  place(top + left, dx: M + 456pt, dy: 282pt, block(width: 380pt, height: 250pt, dbox("02", "Caddy · :8080", [Un solo origin.\ `/_matrix/*` → homeserver.\ El resto → Element.], foot: "localhost:8080", accent: ink)))
+  place(top + left, dx: M + 836pt, dy: 282pt, block(width: 76pt, height: 250pt, place(center + horizon, arrow(56pt))))
+  place(top + left, dx: M + 912pt, dy: 282pt, block(width: 380pt, height: 250pt, dbox("03", "Tuwunel", [Homeserver Matrix en Rust.\ Sin federación · SQLite.\ OIDC con Google.], foot: "server_name · seabuilds.local", accent: ink)))
+  place(top + left, dx: M + 1292pt, dy: 282pt, block(width: 76pt, height: 250pt, place(center + horizon, arrow(56pt))))
 
   // rooms
-  place(top + left, dx: M + 1368pt, dy: 292pt, block(width: 344pt, {
-    place(top + left, dx: 0pt, dy: -24pt, label("Un room por club", size: 11pt, col: ink3, track: 0.14em))
-    block(width: 344pt, height: 300pt, {
+  place(top + left, dx: M + 1368pt, dy: 282pt, block(width: 344pt, {
+    place(top + left, dx: 0pt, dy: -22pt, label("Un room por club", size: 11pt, col: ink3, track: 0.14em))
+    block(width: 344pt, height: 250pt, {
       place(top + left, dx: 0pt, dy: 0pt, chip("Emprendimiento"))
-      place(top + left, dx: 0pt, dy: 44pt, chip("Finanzas"))
-      place(top + left, dx: 0pt, dy: 88pt, chip("Marketing"))
-      place(top + left, dx: 0pt, dy: 132pt, chip("Tecnología"))
-      place(top + left, dx: 0pt, dy: 176pt, chip("Sostenibilidad"))
-      place(top + left, dx: 0pt, dy: 220pt, chip("Derecho"))
-      place(top + left, dx: 0pt, dy: 268pt, chip("Anuncios SEA", hi: true))
+      place(top + left, dx: 0pt, dy: 36pt, chip("Finanzas"))
+      place(top + left, dx: 0pt, dy: 72pt, chip("Marketing"))
+      place(top + left, dx: 0pt, dy: 108pt, chip("Tecnología"))
+      place(top + left, dx: 0pt, dy: 144pt, chip("Sostenibilidad"))
+      place(top + left, dx: 0pt, dy: 180pt, chip("Derecho"))
+      place(top + left, dx: 0pt, dy: 218pt, chip("Anuncios SEA", hi: true))
     })
   }))
 
-  hline(M, 660pt, CW)
-  place(top + left, dx: M, dy: 686pt, block(width: 520pt, text(size: 16pt, fill: ink2, leading: 1.45)[
+  hline(M, 590pt, CW)
+  place(top + left, dx: M, dy: 614pt, block(width: 520pt, text(size: 15.5pt, fill: ink2, leading: 1.45)[
     *Un mensaje por room.* El panel recorre los rooms elegidos y publica con el token del usuario `hub`: no hay atajo ni tabla intermedia.
   ]))
-  place(top + left, dx: M + 596pt, dy: 686pt, block(width: 520pt, text(size: 16pt, fill: ink2, leading: 1.45)[
+  place(top + left, dx: M + 596pt, dy: 614pt, block(width: 520pt, text(size: 15.5pt, fill: ink2, leading: 1.45)[
     *Sin CORS que configurar.* Caddy sirve Element y el homeserver en el mismo dominio; el cliente solo conoce `localhost:8080`.
   ]))
-  place(top + left, dx: M + 1192pt, dy: 686pt, block(width: 520pt, text(size: 16pt, fill: ink2, leading: 1.45)[
+  place(top + left, dx: M + 1192pt, dy: 614pt, block(width: 520pt, text(size: 15.5pt, fill: ink2, leading: 1.45)[
     *Red privada.* `federation.enable = false`: este servidor no habla con ningún otro. Los datos no salen de la máquina.
   ]))
+
+  // el mensaje, literal
+  place(top + left, dx: M, dy: 742pt, block(width: CW, {
+    place(top + left, dx: 0pt, dy: 0pt, label("El mensaje, literalmente · uno por room", size: 11pt, col: ink3, track: 0.14em))
+    place(top + left, dx: 0pt, dy: 26pt, block(width: CW, height: 150pt, fill: wash, inset: (x: 24pt, y: 18pt), text(font: mono, size: 15pt, fill: ink, leading: 1.5)[
+      PUT /_matrix/client/v3/rooms/\{roomId\}/send/m.room.message/\{txnId\} \
+      \{ "msgtype": "m.text", "body": "Cambio de aula: la sesión pasa a la 0.A.07" \}
+    ]))
+  }))
 })
 
 // ============================================================
@@ -313,10 +326,10 @@
     ("01", "Protocolo abierto", "Matrix es un estándar abierto. Hoy el servidor es Tuwunel; mañana Synapse o Dendrite. Los clientes no cambian."),
     ("02", "Soberanía del dato", "Rooms, mensajes, miembros y auditoría viven en el servidor de la asociación. RGPD sin terceros de por medio."),
     ("03", "Cifrado E2E", "Megolm/Olm por room y opcional. El homeserver guarda el mensaje, pero no puede leerlo."),
-    ("04", "Cuentas de la asociación", "`@ana.uc3m.es` no es un móvil: sobrevive a la graduación y al cambio de número."),
+    ("04", "Cuentas de la asociación", [@ana.uc3m.es no es un móvil: sobrevive a la graduación y al cambio de número.]),
     ("05", "Clientes de primera", "Element Web, Element móvil y Element X. No hay que escribir ni mantener un cliente propio."),
     ("06", "Una API, no un hack", "El hub publica con la Client-Server API y su propio token: es un usuario más. Bots y scripts sin puertas traseras."),
-    ("07", "Federación opcional", "Hoy `federation.enable = false`: red privada. Abrirla con otras asociaciones es una línea de configuración."),
+    ("07", "Federación opcional", [Hoy `federation.enable = false`: red privada. Abrirla con otras asociaciones es una línea.]),
     ("08", "Puentes a donde ya están", "matrix-appservice-bridge conecta WhatsApp, Telegram y Slack: el aviso llega también a quien no se instala nada."),
     ("09", "Permisos por room", "Power levels: quién publica, quién invita, quién modera. Cada club manda en su room."),
     ("10", "Voz y vídeo", "MatrixRTC con LiveKit: llamadas y grupos de llamada desde Element, con tokens del homeserver."),
@@ -377,7 +390,7 @@
     ]))
     hline(1120pt + 22pt, 250pt + 158pt, 650pt)
     place(top + left, dx: 22pt, dy: 176pt, text(font: mono, size: 11pt, fill: ink3, tracking: 0.12em)[EL ID SALE DEL EMAIL])
-    place(top + left, dx: 22pt, dy: 198pt, text(font: mono, size: 15.5pt, weight: "bold", "\@ana.uc3m.es:seabuilds.local"))
+    place(top + left, dx: 22pt, dy: 198pt, text(font: mono, size: 15.5pt, weight: "bold", "@ana.uc3m.es:seabuilds.local"))
 
     hline(1120pt + 22pt, 250pt + 246pt, 650pt)
     place(top + left, dx: 22pt, dy: 264pt, text(font: mono, size: 11pt, fill: ink3, tracking: 0.12em)[WHITELIST · 7 DOMINIOS])

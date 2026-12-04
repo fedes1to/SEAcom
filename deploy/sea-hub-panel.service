@@ -1,0 +1,17 @@
+[Unit]
+Description=SEA Hub · panel de avisos
+After=sea-hub.service docker.service
+Requires=sea-hub.service
+
+[Service]
+Type=simple
+User=ubuntu
+WorkingDirectory=/opt/sea-hub
+EnvironmentFile=/opt/sea-hub/.env
+Environment=HUB_PORT=8090
+ExecStart=/usr/bin/python3 hub/server.py
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target

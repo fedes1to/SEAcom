@@ -1,0 +1,89 @@
+#!/usr/bin/env bash
+# Provisiona SEA Hub en una EC2 Ubuntu 24.04 recién creada.
+#
+# Como user-data (cloud-init) o a mano por SSH:
+#
+#   sudo SERVER_NAME=sea.tudominio.com \
+#        BASE_URL=https://sea.tudominio.com \
+#        ALLOWED_DOMAINS=uc3m.es,alumnos.uc3m.es \
+#        ./deploy/bootstrap.sh
+#
+# Idempotente: si el repo ya está clonado, hace pull y vuelve a aplicar.
+set -euo pipefail
+
+SERVER_NAME="${SERVER_NAME:?falta SERVER_NAME (p. ej. sea.tudominio.com)}"
+BASE_URL="${BASE_URL:?falta BASE_URL (p. ej. https://sea.tudominio.com)}"
+SEA_SITE="${SEA_SITE:-$SERVER_NAME}"
+ALLOWED_DOMAINS="${ALLOWED_DOMAINS:-uc3m.es,alumnos.uc3m.es,upm.es}"
+GOOGLE_CLIENT_ID="${GOOGLE_CLIENT_ID:-}"
+GOOGLE_CLIENT_SECRET="${GOOGLE_CLIENT_SECRET:-}"
+REPO="${REPO:-https://git.fedesito.me/fedes1to/SEAcom}"
+DIR="${DIR:-/opt/sea-hub}"
+OWNER="${OWNER:-ubuntu}"
+
+echo "== 1/6 paquetes"
+export DEBIAN_FRONTEND=noninteractive
+apt-get update -qq
+apt-get install -y -qq docker.io docker-compose-v2 git python3 openssl ca-certificates
+
+echo "== 2/6 servicio docker"
+systemctl enable --now docker
+usermod -aG docker "$OWNER" || true
+
+echo "== 3/6 repo en $DIR"
+if [ -d "$DIR/.git" ]; then
+  git -C "$DIR" pull --ff-only
+else
+  git clone "$REPO" "$DIR"
+fi
+chown -R "$OWNER":"$OWNER" "$DIR"
+
+echo "== 4/6 .env"
+cd "$DIR"
+if [ ! -f .env ]; then
+  cp .env.example .env
+  sed -i "s|^REGISTRATION_TOKEN=.*|REGISTRATION_TOKEN=$(openssl rand -hex 24)|" .env
+fi
+set_kv() {  # set_kv CLAVE VALOR — sustituye o añade
+  local k="$1" v="$2"
+  if grep -q "^${k}=" .env; then
+    python3 - "$k" "$v" <<'PY'
+import sys, pathlib
+k, v = sys.argv[1], sys.argv[2]
+p = pathlib.Path(".env")
+lines = [f"{k}={v}" if l.startswith(k + "=") else l for l in p.read_text().splitlines()]
+p.write_text("\n".join(lines) + "\n")
+PY
+  else
+    printf '%s=%s\n' "$k" "$v" >> .env
+  fi
+}
+set_kv SERVER_NAME "$SERVER_NAME"
+set_kv BASE_URL "$BASE_URL"
+set_kv SEA_SITE "$SEA_SITE"
+set_kv ALLOWED_DOMAINS "$ALLOWED_DOMAINS"
+[ -n "$GOOGLE_CLIENT_ID" ] && set_kv GOOGLE_CLIENT_ID "$GOOGLE_CLIENT_ID"
+[ -n "$GOOGLE_CLIENT_SECRET" ] && set_kv GOOGLE_CLIENT_SECRET "$GOOGLE_CLIENT_SECRET"
+set_kv LIVEKIT_URL "wss://${SEA_SITE}/livekit"
+chown "$OWNER":"$OWNER" .env
+
+echo "== 5/6 stack"
+COMPOSE_ARGS="-f docker-compose.yml -f deploy/aws.override.yml" ./scripts/up.sh
+
+echo "== 6/6 seed + systemd"
+set -a; . ./.env; set +a
+python3 scripts/seed.py || echo "  (seed ya aplicado o falló: revisa a mano)"
+install -m 0644 deploy/sea-hub.service deploy/sea-hub-panel.service deploy/sea-hub-gatekeeper.service /etc/systemd/system/
+systemctl daemon-reload
+systemctl enable --now sea-hub-panel.service sea-hub-gatekeeper.service
+
+cat <<EOF
+
+SEA Hub desplegado.
+
+  Element ....... $BASE_URL
+  Panel ......... http://localhost:8090  (detrás de Caddy: $BASE_URL/panel)
+  Homeserver .... $BASE_URL/_matrix
+
+Recuerda en el security group: 80, 443, 7881/tcp y 50000-50100/udp.
+EOF

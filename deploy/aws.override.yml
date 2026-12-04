@@ -1,0 +1,7 @@
+# Refuerzo para desplegar en EC2: Caddy necesita 80 y 443 de verdad.
+# El dominio se toma de SEA_SITE en .env.
+services:
+  caddy:
+    ports:
+      - "80:80"
+      - "443:443"

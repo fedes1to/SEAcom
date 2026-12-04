@@ -46,13 +46,22 @@ services:
   caddy:
     image: caddy:2-alpine
     restart: unless-stopped
+    environment:
+      # En local `:80`; en AWS el dominio (y Caddy pide el certificado solo).
+      SEA_SITE: "${SEA_SITE:-:80}"
     ports:
       - "8080:80"
     volumes:
       - ./config/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+      - caddy-config:/config
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
     depends_on:
       - tuwunel
       - element
 
 volumes:
   tuwunel-data:
+  caddy-data:
+  caddy-config:

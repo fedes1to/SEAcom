@@ -28,7 +28,7 @@ homeserver Matrix real en la cuenta de AWS de la asociación.
 | **Avisos** | Panel propio → fan-out por la Client-Server API de Matrix → acuse por room |
 | **Login** | Google (OIDC delegado) + whitelist de emails · o cuenta local del homeserver |
 | **Vídeo** | Element Call con LiveKit y tokens de MatrixRTC (MSC4143) |
-| **AWS** | EC2 + EBS + Elastic IP (y S3/CloudFront, Lambda/DynamoDB y SES opcionales) |
+| **AWS** | Una EC2 `t3.small` + EBS + Elastic IP (todo el stack en una instancia) |
 | **Coste** | ~18 €/mes para toda la asociación. Sin cuota por usuario |
 
 📄 **Documentación con el diseño de la web de SEA: [`docs/index.html`](docs/index.html)**

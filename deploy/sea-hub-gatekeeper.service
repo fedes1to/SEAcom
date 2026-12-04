@@ -1,0 +1,16 @@
+[Unit]
+Description=SEA Hub · gatekeeper de la whitelist
+After=sea-hub.service
+Requires=sea-hub.service
+
+[Service]
+Type=simple
+User=ubuntu
+WorkingDirectory=/opt/sea-hub
+EnvironmentFile=/opt/sea-hub/.env
+ExecStart=/usr/bin/python3 scripts/gatekeeper.py
+Restart=always
+RestartSec=10
+
+[Install]
+WantedBy=multi-user.target

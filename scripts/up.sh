@@ -32,7 +32,7 @@ set +a
 python3 <<'PY'
 import os, pathlib
 
-keys = ("SERVER_NAME", "REGISTRATION_TOKEN", "BASE_URL", "GOOGLE_CLIENT_ID",
+keys = ("SERVER_NAME", "REGISTRATION_TOKEN", "BASE_URL", "SEA_SITE", "GOOGLE_CLIENT_ID",
         "GOOGLE_CLIENT_SECRET", "LIVEKIT_URL", "LIVEKIT_API_KEY", "LIVEKIT_API_SECRET")
 env = {k: os.environ.get(k, "") for k in keys}
 for k in ("SERVER_NAME", "REGISTRATION_TOKEN", "BASE_URL"):
@@ -101,7 +101,7 @@ print("→ web/config.json")
 PY
 
 # 4. Arriba.
-docker compose up -d
+docker compose ${COMPOSE_ARGS:-} up -d
 
 # 5. Espera a que el homeserver responda.
 printf "→ esperando al homeserver"

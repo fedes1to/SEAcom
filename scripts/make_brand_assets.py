@@ -188,6 +188,50 @@ def admin_avatar_svg() -> str:
 """
 
 
+def auth_background_svg() -> str:
+    """Fondo de la pantalla de login: papel, retícula y dos placas de marca."""
+    return f"""{HEAD} viewBox="0 0 1920 1080" width="1920" height="1080" role="img" aria-label="SEA Hub">
+  <title>SEA Hub — fondo</title>
+  <defs>
+    <pattern id="grid" width="64" height="64" patternUnits="userSpaceOnUse">
+      <path d="M64 0H0V64" fill="none" stroke="{GRID}" stroke-opacity="0.55" stroke-width="1"/>
+    </pattern>
+  </defs>
+  <rect width="1920" height="1080" fill="{PAPER}"/>
+  <rect width="1920" height="1080" fill="url(#grid)"/>
+  <g transform="rotate(-10 1710 230)">
+    <rect x="1320" y="-160" width="780" height="780" rx="96" fill="{RED}"/>
+    <path fill="{PAPER}" d="{SEA_PATH}" transform="translate(1320,-161.6) scale(12.1875)"/>
+  </g>
+  <rect x="-180" y="780" width="420" height="420" rx="52" fill="{INK}"/>
+  <path fill="{PAPER}" d="{SEA_PATH}" transform="translate(-180,779.2) scale(6.5625)"/>
+</svg>
+"""
+
+
+def og_svg() -> str:
+    """Tarjeta Open Graph 1200x630 con el lockup horizontal."""
+    return f"""{HEAD} viewBox="0 0 1200 630" width="1200" height="630" role="img" aria-label="SEA Hub">
+  <title>SEA Hub</title>
+  <defs>
+    <pattern id="grid" width="64" height="64" patternUnits="userSpaceOnUse">
+      <path d="M64 0H0V64" fill="none" stroke="{GRID}" stroke-opacity="0.5" stroke-width="1"/>
+    </pattern>
+  </defs>
+  <rect width="1200" height="630" fill="{PAPER}"/>
+  <rect width="1200" height="630" fill="url(#grid)"/>
+  <rect width="1200" height="12" fill="{RED}"/>
+  <g transform="translate(270,190) scale(1.5)">
+    <rect x="0" y="24" width="112" height="112" rx="14" fill="{RED}"/>
+    <path fill="{PAPER}" d="{SEA_PATH}" transform="translate(0,24) scale(1.75)"/>
+    <text x="140" y="96" font-family="{MONO}" font-size="62" font-weight="700" letter-spacing="1" fill="{INK}">SEA</text>
+    <text x="272" y="96" font-family="{MONO}" font-size="62" font-weight="700" letter-spacing="1" fill="{RED}">HUB</text>
+  </g>
+  <text x="600" y="470" text-anchor="middle" font-family="{MONO}" font-size="24" letter-spacing="4" fill="{INK}" fill-opacity="0.6">HACKATHON · AWS × SEA · UC3M</text>
+</svg>
+"""
+
+
 def write(path: Path, text: str) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(text, encoding="utf-8")
@@ -284,6 +328,18 @@ def main() -> int:
         shutil.copyfile(BRAND / "sea-logo-horizontal.svg", ELEMENT / "logo-horizontal.svg")
         shutil.copyfile(BRAND / "sea-logo-white.svg", ELEMENT / "logo-horizontal-white.svg")
         shutil.copyfile(BRAND / "sea-mark.svg", ELEMENT / "mark.svg")
+        write(ELEMENT / "auth-bg.svg", auth_background_svg())
+        write(ELEMENT / "og.svg", og_svg())
+        rasterize_box(ELEMENT / "auth-bg.svg", ELEMENT / "auth-bg.png", 1920, 1080)
+        rasterize_box(ELEMENT / "og.svg", ELEMENT / "og.png", 1200, 630)
+        try:
+            from PIL import Image  # type: ignore
+
+            Image.open(ELEMENT / "auth-bg.png").convert("RGB").save(
+                ELEMENT / "auth-bg.jpg", format="JPEG", quality=90, optimize=True
+            )
+        except Exception as exc:  # pragma: no cover
+            print(f"  ! auth-bg.jpg no generado: {exc}", file=sys.stderr)
     else:
         print("  ! rsvg-convert no está instalado: solo se han generado los SVG", file=sys.stderr)
 

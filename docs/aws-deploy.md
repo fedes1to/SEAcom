@@ -1,112 +1,129 @@
-# Desplegar SEA Hub en AWS
+# Desplegar SEA Hub en una EC2
 
-El repo arranca entero en local con Docker. Esto es lo que hay que cambiar para
-tenerlo en AWS con dominio, TLS y llamadas de vídeo funcionando.
-
-Resumen de la arquitectura objetivo:
+Todo el producto —homeserver, Element, SFU y panel— cabe en **una sola instancia**.
+No hace falta ALB, ni S3, ni Lambda para que funcione: el repo trae lo necesario
+para que `docker compose` arranque el sistema completo con TLS automático.
 
 ```
-                    ┌─────────────────────── EC2 t3.small (Elastic IP) ───────────────────────┐
-Internet  ──443──▶  │  Caddy (TLS automático)                                                 │
-                    │    ├── /                 → Element Web                                   │
-                    │    ├── /_matrix/*        → Tuwunel :8008                                 │
-                    │    ├── /_tuwunel/*       → Tuwunel :8008   (SSO Google, callback)        │
-                    │    ├── /.well-known/*    → Tuwunel :8008   (foci de MatrixRTC)           │
-                    │    ├── /livekit/*        → LiveKit :7880                                 │
-                    │    └── /panel            → hub (panel de avisos)                         │
-                    │                                                                          │
-                    │  LiveKit :7881/tcp  y  :50000-50100/udp  ← media de Element Call         │
-                    └──────────────────────────────────────────────────────────────────────────┘
+                        ┌──────────── EC2 t3.small (Elastic IP) ────────────┐
+   Internet ──80/443──▶ │  Caddy (TLS automático con Let's Encrypt)          │
+                        │    ├── /                → Element Web             │
+                        │    ├── /_matrix/*       → Tuwunel :8008           │
+                        │    ├── /_tuwunel/*      → Tuwunel  (SSO Google)   │
+                        │    ├── /.well-known/*   → Tuwunel  (focos RTC)    │
+                        │    ├── /livekit/*       → LiveKit :7880           │
+                        │    ├── /panel           → panel (host :8090)      │
+                        │    └── /api/*           → panel (host :8090)      │
+                        │                                                   │
+                        │  LiveKit :7881/tcp  y  :50000-50100/udp           │
+                        └───────────────────────────────────────────────────┘
 ```
 
-Servicios AWS: **EC2**, **EBS**, **Elastic IP**, **Route 53** (o tu DNS),
-**S3 + CloudFront** (opcional, para servir Element como estáticos),
-**Lambda + DynamoDB + SES** (opcional, para el fan-out gestionado y los digests).
+## 1. Crear la instancia
 
----
-
-## 1. Instancia
-
-| Cosa | Valor razonable |
+| Ajuste | Valor |
 |---|---|
 | AMI | Ubuntu 24.04 LTS |
-| Tipo | `t3.small` (2 vCPU, 2 GB) sobra para ≤70 personas |
-| Disco | 20 GB gp3 |
-| Región | `eu-south-2` (España) o `eu-west-1`, por latencia y RGPD |
-| IP | **Elastic IP** asociada (necesaria para el SFU) |
+| Tipo | `t3.small` (2 vCPU / 2 GB). Con 70 personas sobra |
+| Disco | 20 GB gp3 (se llena poco: son textos) |
+| Región | `eu-south-2` o `eu-west-1` (UE, RGPD) |
+| IP pública | **Elastic IP** asociada |
+| Rol IAM | Ninguno: no necesita permisos sobre otros servicios |
 
-```bash
-sudo apt update && sudo apt install -y docker.io docker-compose-v2 git
-sudo usermod -aG docker ubuntu   # reloguea
-git clone <este repo> && cd SEAcom
-cp .env.example .env
-```
+## 2. Security group
 
-Edita `.env`:
+Aquí es donde se rompen el 90 % de las instalaciones, casi siempre por UDP.
 
-```ini
-SERVER_NAME=sea.tudominio.com          # sufijo de los IDs, no se puede cambiar después
-BASE_URL=https://sea.tudominio.com     # HTTPS sin puerto: publica el well-known
-REGISTRATION_TOKEN=<aleatorio largo>
-LIVEKIT_URL=wss://sea.tudominio.com/livekit
-LIVEKIT_API_KEY=<lo genera up.sh>
-LIVEKIT_API_SECRET=<lo genera up.sh>
-ALLOWED_DOMAINS=uc3m.es,alumnos.uc3m.es,upm.es
-GOOGLE_CLIENT_ID=...apps.googleusercontent.com
-GOOGLE_CLIENT_SECRET=...
-```
-
-> `SERVER_NAME` queda grabado en la base de datos en el primer arranque.
-> Cambiarlo después obliga a borrar el volumen y empezar de cero.
-
-## 2. Security group (aquí se rompe el 90% de las instalaciones)
-
-| Puerto | Protocolo | Origen | Para qué |
+| Puerto | Proto | Origen | Para qué |
 |---|---|---|---|
 | 22 | TCP | tu IP | SSH |
-| 80 | TCP | 0.0.0.0/0 | reto de Let's Encrypt y redirección a 443 |
-| 443 | TCP | 0.0.0.0/0 | web, Matrix, SFU por TCP |
-| 7881 | TCP | 0.0.0.0/0 | LiveKit RTC sobre TCP (plan B si UDP está bloqueado) |
+| 80 | TCP | 0.0.0.0/0 | reto de Let's Encrypt y redirección a HTTPS |
+| 443 | TCP | 0.0.0.0/0 | web, Matrix y SFU por TCP |
+| 7881 | TCP | 0.0.0.0/0 | RTC sobre TCP (plan B si el campus bloquea UDP) |
 | **50000–50100** | **UDP** | 0.0.0.0/0 | **media de las llamadas** |
-| 5349 | TCP/UDP | 0.0.0.0/0 | TURN/TLS (si lo activas, ver §5) |
+| 5349 | TCP+UDP | 0.0.0.0/0 | TURN/TLS, si lo activas (§6) |
 
-No abras `8008` ni `7880` al mundo: solo Caddy habla con ellos por la red de Docker.
+No abras `8008` ni `7880`: solo Caddy les habla por la red interna de Docker.
 
-## 3. DNS y TLS
+## 3. DNS
 
-- `A  sea.tudominio.com → <Elastic IP>`.
-- Caddy pide el certificado solo. En el `Caddyfile` cambia `:80` por el dominio:
-
-```caddyfile
-sea.tudominio.com {
-    encode zstd gzip
-    handle /.well-known/matrix/* { reverse_proxy tuwunel:8008 }
-    handle /_matrix/*            { reverse_proxy tuwunel:8008 }
-    handle /_synapse/*           { reverse_proxy tuwunel:8008 }
-    handle /_tuwunel/*           { reverse_proxy tuwunel:8008 }
-    handle /livekit/* {
-        uri strip_prefix /livekit
-        reverse_proxy livekit:7880
-    }
-    handle { reverse_proxy element:80 }
-}
+```
+A   sea.tudominio.com   →   <Elastic IP>
 ```
 
-Si prefieres ALB + ACM: **solo para la web y Matrix**, nunca para LiveKit
-(ALB no soporta UDP).
+Espera a que resuelva (`dig +short sea.tudominio.com`) antes de seguir: Caddy
+pide el certificado en el primer arranque.
 
-## 4. LiveKit en AWS (Element Call)
+## 4. Desplegar
 
-`config/livekit.yaml` cambia así:
+### Opción A — como *user data* al crear la instancia
+
+Añade esto en *Advanced details → User data* (con tus valores):
+
+```bash
+#!/bin/bash
+export SERVER_NAME=sea.tudominio.com
+export BASE_URL=https://sea.tudominio.com
+export SEA_SITE=sea.tudominio.com
+export ALLOWED_DOMAINS=uc3m.es,alumnos.uc3m.es,upm.es
+curl -fsSL https://git.fedesito.me/fedes1to/SEAcom/raw/branch/main/deploy/bootstrap.sh -o /tmp/b.sh
+bash /tmp/b.sh
+```
+
+### Opción B — por SSH
+
+```bash
+ssh ubuntu@<ip>
+git clone https://git.fedesito.me/fedes1to/SEAcom /opt/sea-hub
+cd /opt/sea-hub
+sudo SERVER_NAME=sea.tudominio.com \
+     BASE_URL=https://sea.tudominio.com \
+     SEA_SITE=sea.tudominio.com \
+     ALLOWED_DOMAINS=uc3m.es,alumnos.uc3m.es \
+     ./deploy/bootstrap.sh
+```
+
+`bootstrap.sh` es idempotente: instala Docker, clona o actualiza, escribe `.env`
+(con token de registro aleatorio y claves de LiveKit), levanta el stack, siembra
+los clubs e instala los tres servicios de `systemd`.
+
+## 5. Qué hace `docker compose` en la instancia
+
+```bash
+cd /opt/sea-hub
+docker compose -f docker-compose.yml -f deploy/aws.override.yml up -d
+```
+
+- `docker-compose.yml` es el mismo de local.
+- `deploy/aws.override.yml` añade los puertos 80 y 443 a Caddy.
+- `SEA_SITE` en `.env` hace que Caddy pida el certificado solo. Los certificados
+  quedan en el volumen `caddy-data`, así que **no los vuelve a pedir** en cada
+  reinicio (Let's Encrypt tiene límites semanales).
+
+Servicios de `systemd` que instala el bootstrap:
+
+| Unidad | Qué mantiene |
+|---|---|
+| `sea-hub.service` | el stack de Docker al arrancar la máquina |
+| `sea-hub-panel.service` | `hub/server.py` (panel y API en :8090) |
+| `sea-hub-gatekeeper.service` | la whitelist de emails en bucle |
+
+```bash
+systemctl status sea-hub sea-hub-panel sea-hub-gatekeeper
+journalctl -u sea-hub-panel -f
+```
+
+## 6. Element Call / LiveKit
+
+`config/livekit.yaml` — cambios para AWS:
 
 ```yaml
-port: 7880
 rtc:
   tcp_port: 7881
   port_range_start: 50000
   port_range_end: 50100
-  use_external_ip: true      # detrás de NAT hace falta saber la IP pública
-  # node_ip: <elastic-ip>    # fíjala si la detección falla
+  use_external_ip: true       # la instancia está detrás de NAT de AWS
+  # node_ip: <elastic-ip>     # fíjala si la autodetección falla
 turn:
   enabled: true
   domain: sea.tudominio.com
@@ -114,115 +131,89 @@ turn:
   udp_port: 3478
 ```
 
-Reglas de oro:
+Reglas:
 
-- **El rango UDP debe ser 1:1**, sin NAT que traduzca puertos. En una EC2 con
-  Elastic IP y security group abierto, va directo.
-- Si pones un **NLB** delante, necesita *listeners* UDP 50000–50100 y TCP 7881.
-  Un ALB no sirve.
-- `LIVEKIT_URL` tiene que ser **exactamente** la URL que ven los clientes
-  (`wss://sea.tudominio.com/livekit`): Tuwunel compara la cadena y rechaza
-  cualquier otra al pedir token.
-- Con `LIVEKIT_URL` configurado, Tuwunel publica solo el foco en
-  `/.well-known/matrix/client` (`org.matrix.msc4143.rtc_foci`). Ese endpoint
-  **debe** llegar al homeserver y no a Element; de ahí la ruta explícita en Caddy.
+- El rango UDP tiene que llegar **1:1**, sin nada que reescriba puertos. Con
+  Elastic IP + security group abierto, va directo.
+- `LIVEKIT_URL` es **exacta**: `wss://sea.tudominio.com/livekit`. Tuwunel compara
+  la cadena y rechaza cualquier otra al firmar el token.
+- Con LiveKit configurado, el homeserver publica solo el foco en
+  `/.well-known/matrix/client`. Ese path tiene que ir al homeserver (ya está en
+  el `Caddyfile`), no a Element.
+- **TURN activado** o las llamadas fallarán en eduroam/VPN, que bloquean UDP.
+  Es el fallo más común y el más difícil de explicar en directo.
 
-## 5. TURN (redes universitarias)
+Comprueba:
 
-Campus, eduroam y muchas VPN bloquean UDP. Sin TURN, la gente se queda con el
-vídeo en negro y culpa a Matrix. Deja el TURN de LiveKit activado (§4) o monta
-`coturn` en la misma instancia con `turns:5349` y certificado de Let's Encrypt.
+```bash
+curl -s https://sea.tudominio.com/.well-known/matrix/client | jq .org\\.matrix\\.msc4143.rtc_foci
+curl -s -o /dev/null -w '%{http_code}\n' https://sea.tudominio.com/livekit/   # 404 es correcto
+```
 
-## 6. Google SSO
+## 7. Login con Google
 
 1. Google Cloud Console → *Credentials* → *OAuth client ID* → **Web application**.
 2. *Authorized redirect URIs*:
    `https://sea.tudominio.com/_tuwunel/sso/callback/<CLIENT_ID>`
-3. Si tu universidad usa Google Workspace, marca la pantalla de consentimiento
-   como **Internal**: Google rechaza a cualquiera de fuera del dominio y ya no
-   depende del gatekeeper.
-4. `./scripts/up.sh` regenera la config y reinicia Tuwunel.
-5. `python3 scripts/gatekeeper.py` en un `systemd` unit o `docker compose` aparte.
+3. Pega `GOOGLE_CLIENT_ID` y `GOOGLE_CLIENT_SECRET` en `/opt/sea-hub/.env` y
+   vuelve a lanzar `./scripts/up.sh` (regenera la config y reinicia Tuwunel).
+4. Si la universidad usa Google Workspace, pon la pantalla de consentimiento en
+   **Internal**: Google rechaza a los de fuera y no dependes solo del gatekeeper.
 
-## 7. Panel de avisos
+## 8. `.env` de referencia
 
-Dos formas, las dos válidas:
+| Clave | Ejemplo | Nota |
+|---|---|---|
+| `SERVER_NAME` | `sea.tudominio.com` | sufijo de los IDs. **No se puede cambiar** sin borrar el volumen |
+| `BASE_URL` | `https://sea.tudominio.com` | HTTPS sin puerto: publica el `well-known` |
+| `SEA_SITE` | `sea.tudominio.com` | dominio que usa Caddy para TLS |
+| `REGISTRATION_TOKEN` | aleatorio | lo genera el bootstrap |
+| `LIVEKIT_URL` | `wss://sea.tudominio.com/livekit` | exacta |
+| `LIVEKIT_API_KEY` / `_SECRET` | aleatorios | los genera `up.sh` |
+| `ALLOWED_DOMAINS` | `uc3m.es,...` | whitelist del gatekeeper |
+| `GOOGLE_CLIENT_ID` / `_SECRET` | | opcional |
 
-- **Simple (recomendada para el demo):** `hub/server.py` en el mismo EC2,
-  detrás de Caddy en `/panel`, con `systemd`:
+`.env` **no se versiona** (está en `.gitignore`). Si lo pierdes, se regeneran las
+claves, pero el token de registro cambia.
 
-  ```ini
-  [Unit]
-  Description=SEA Hub panel
-  After=docker.service
-  [Service]
-  WorkingDirectory=/home/ubuntu/SEAcom
-  ExecStart=/usr/bin/python3 hub/server.py
-  Restart=always
-  [Install]
-  WantedBy=multi-user.target
-  ```
+## 9. Copias de seguridad
 
-- **"AWS de verdad":** Lambda con Function URL + tabla DynamoDB (`avisos` y
-  `entregas`) + SES para el digest. La lógica ya está separada en `hub/core.py`
-  justo para poder empaquetarla tal cual en la Lambda.
-
-## 8. Element en S3 + CloudFront (opcional)
+La base de datos es RocksDB dentro del volumen `tuwunel-data`.
 
 ```bash
-docker create --name el vectorim/element-web:latest
-docker cp el:/app ./element-dist && docker rm el
-# mete tu config.json en element-dist/config.json
-aws s3 sync element-dist s3://sea-element --delete
-```
-
-CloudFront con origen S3 (OAC), `DefaultRootObject: index.html` y una
-distribución por comportamiento: `/_matrix/*`, `/_tuwunel/*`,
-`/.well-known/*`, `/livekit/*` → origen EC2, el resto → S3. Si esto te suena a
-demasiado para hoy, sirve Element desde el propio Caddy (como en local).
-
-## 9. SES
-
-- Verifica el dominio en SES y saca la cuenta del **sandbox** (o verifica a mano
-  los destinatarios del demo). En sandbox solo puedes enviar a emails verificados.
-- El digest va a quien no está en Matrix: no lo mandes a los rooms.
-
-## 10. Copias de seguridad
-
-La base de datos vive en el volumen Docker `tuwunel-data` (RocksDB).
-
-```bash
+cd /opt/sea-hub
 docker compose stop tuwunel
-sudo tar czf /tmp/tuwunel-$(date +%F).tgz -C /var/lib/docker/volumes/<proj>_tuwunel-data/_data .
+sudo tar czf /root/tuwunel-$(date +%F).tgz \
+  -C /var/lib/docker/volumes/sea-hub_tuwunel-data/_data .
 docker compose start tuwunel
 ```
 
-Más cómodo: snapshot de EBS programado con *Data Lifecycle Manager*. Para un
-hackathon, con un snapshot antes de la demo vas sobrado.
+Lo cómodo: *Data Lifecycle Manager* con un snapshot diario de EBS. Para el
+hackathon, un snapshot manual antes de la demo es suficiente.
 
-## 11. Coste estimado (mes)
+## 10. Coste mensual
 
 | Recurso | Aprox. |
 |---|---|
 | t3.small 24/7 | ~15 € |
 | EBS 20 GB gp3 | ~1,7 € |
-| Elastic IP (asociada) | 0 € |
-| CloudFront + S3 | < 1 € |
-| SES | céntimos |
-| **Total** | **~18 €/mes** para toda la asociación |
+| Elastic IP asociada | 0 € |
+| Transferencia | < 1 € |
+| **Total** | **~17 €/mes** para toda la asociación |
 
-Compáralo con Slack Pro (~7 €/usuario/mes) o WhatsApp Business API: a partir de
-3 personas ya sale a cuenta, y los datos siguen siendo de SEA.
+Slack Pro son ~7 €/usuario/mes: a partir de tres personas ya sale a cuenta, y los
+datos siguen siendo de SEA.
 
 ## Checklist antes de dar la URL
 
-- [ ] `docker compose ps` con los cuatro servicios `healthy`
-- [ ] `https://sea.tudominio.com/` → Element
-- [ ] `https://sea.tudominio.com/_matrix/client/versions` → JSON
-- [ ] `https://sea.tudominio.com/.well-known/matrix/client` → con `rtc_foci`
-- [ ] `https://sea.tudominio.com/livekit/` → responde (404 de LiveKit es correcto)
+- [ ] `dig +short sea.tudominio.com` devuelve la Elastic IP
+- [ ] `docker compose ps` con los cuatro servicios `Up`/`healthy`
+- [ ] `https://…/` → Element, con candado válido
+- [ ] `https://…/_matrix/client/versions` → JSON
+- [ ] `https://…/.well-known/matrix/client` → con `rtc_foci`
+- [ ] `https://…/livekit/` responde (404 de LiveKit es correcto)
+- [ ] `https://…/panel` abre el panel y un aviso sale por los 6 rooms
 - [ ] Login con contraseña de una cuenta del seed
 - [ ] Login con Google y **expulsión** de una cuenta fuera de la whitelist
-- [ ] Aviso publicado → aparece en los 6 rooms
-- [ ] Llamada de dos personas en Element Call (una en 4G, no en la misma wifi)
+- [ ] Llamada de dos personas, una en 4G (así se prueba el TURN de verdad)
 - [ ] Snapshot de EBS hecho

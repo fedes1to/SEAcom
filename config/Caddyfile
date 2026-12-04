@@ -1,4 +1,4 @@
-:80 {
+{$SEA_SITE} {
 	# Log de las peticiones Matrix, útil para el demo en directo.
 	log {
 		output stdout
@@ -29,6 +29,14 @@
 	handle /livekit/* {
 		uri strip_prefix /livekit
 		reverse_proxy livekit:7880
+	}
+
+	# Panel de avisos (corre en el host, fuera de Docker).
+	handle /panel* {
+		reverse_proxy host.docker.internal:8090
+	}
+	handle /api/* {
+		reverse_proxy host.docker.internal:8090
 	}
 
 	# El resto es la app de Element.

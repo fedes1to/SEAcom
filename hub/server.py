@@ -42,7 +42,7 @@ class Handler(BaseHTTPRequestHandler):
     # ------------------------------------------------------------------ GET
     def do_GET(self):  # noqa: N802
         path = urlsplit(self.path).path
-        if path in ("/", "/index.html"):
+        if path in ("/", "/index.html", "/panel", "/panel/"):
             html = (ROOT / "web" / "admin.html").read_bytes()
             return self._send(200, html, "text/html; charset=utf-8")
         if path == "/api/clubs":
