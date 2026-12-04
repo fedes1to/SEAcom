@@ -1,0 +1,43 @@
+services:
+  # Homeserver Matrix local. Sin federación: no habla con ningún otro servidor.
+  tuwunel:
+    image: jevolk/tuwunel:latest
+    restart: unless-stopped
+    environment:
+      TUWUNEL_CONFIG: /etc/tuwunel/tuwunel.toml
+    volumes:
+      - ./config/tuwunel.toml:/etc/tuwunel/tuwunel.toml:ro
+      - tuwunel-data:/var/lib/tuwunel
+    stop_grace_period: 30m
+    healthcheck:
+      test: ["CMD", "tuwunel", "--health-check"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+      start_period: 60s
+
+  # Cliente web Element. Se sirve desde el mismo origin que el homeserver.
+  element:
+    image: vectorim/element-web:latest
+    restart: unless-stopped
+    volumes:
+      - ./web/config.json:/app/config.json:ro
+    depends_on:
+      tuwunel:
+        condition: service_healthy
+
+  # Única puerta de entrada: /_matrix/* -> homeserver, resto -> Element.
+  # Así Element y Matrix viven en el mismo dominio y no hay CORS.
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    ports:
+      - "8080:80"
+    volumes:
+      - ./config/Caddyfile:/etc/caddy/Caddyfile:ro
+    depends_on:
+      - tuwunel
+      - element
+
+volumes:
+  tuwunel-data:

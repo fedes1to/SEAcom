@@ -1,0 +1,36 @@
+# Generado por scripts/up.sh a partir de .env — no lo edites a mano.
+# Configuración mínima de Tuwunel: un servidor Matrix local, sin federación.
+
+[global]
+# Sufijo de los IDs de usuario y de los alias de room (@ana:sea.local).
+# No se puede cambiar después del primer arranque sin borrar el volumen.
+server_name = "${SERVER_NAME}"
+database_path = "/var/lib/tuwunel"
+
+[global.http.listen]
+# 0.0.0.0 porque el contenedor vive detrás de Caddy.
+address = ["0.0.0.0"]
+port = 8008
+
+[global.federation]
+# Sin federación: este servidor no habla con ningún otro servidor Matrix.
+enable = false
+
+[global.registration]
+# Registro abierto solo con token: los usuarios del demo los crea scripts/seed.py.
+enable = true
+token = "${REGISTRATION_TOKEN}"
+# Sin sufijo decorativo en los nombres (por defecto Tuwunel añade un emoji).
+displayname_suffix = ""
+# El primero que se registre (el admin del seed) entra en la admin room.
+grant_admin_to_first_user = true
+
+# El login con contraseña sigue activo: "cuenta local de la base de datos"
+# y "cuenta de Google" conviven en la misma pantalla de Element.
+[global.authentication.login]
+with_password = true
+via_token = true
+
+# Proveedores de identidad externos (SSO). up.sh sustituye esta línea por
+# el bloque de Google si hay credenciales en .env; si no, la deja comentada.
+# {{IDENTITY_PROVIDERS}}

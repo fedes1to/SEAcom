@@ -1,0 +1,20 @@
+# Secretos y ficheros generados en tiempo de ejecución
+.env
+config/tuwunel.toml
+web/config.json
+seed/accounts.json
+data/*.jsonl
+auth/whitelist.local.json
+
+# Build / dependencias
+node_modules/
+video/out/
+video/.remotion/
+node_modules
+*.mp4
+*.pdf
+!slides/sea-hub.pdf
+
+# Sistema
+.DS_Store
+*.log

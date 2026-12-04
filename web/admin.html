@@ -1,0 +1,279 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Avisos · SEA</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='8' fill='%23FF462E'/%3E%3Cpath fill='%23FFFFFF' d='M22.42 35.76Q22.42 38.36 20.49 39.74Q18.56 41.11 14.83 41.11Q11.42 41.11 9.49 39.91Q7.55 38.7 7 36.25L10.58 35.66Q10.95 37.07 12 37.7Q13.06 38.33 14.93 38.33Q18.81 38.33 18.81 35.97Q18.81 35.22 18.37 34.73Q17.92 34.24 17.11 33.91Q16.3 33.58 14 33.12Q12.02 32.65 11.24 32.37Q10.46 32.09 9.83 31.7Q9.2 31.32 8.76 30.78Q8.32 30.24 8.07 29.51Q7.83 28.78 7.83 27.84Q7.83 25.44 9.63 24.16Q11.44 22.89 14.88 22.89Q18.17 22.89 19.83 23.92Q21.48 24.95 21.96 27.32L18.36 27.81Q18.09 26.67 17.24 26.09Q16.39 25.51 14.81 25.51Q11.44 25.51 11.44 27.63Q11.44 28.32 11.8 28.76Q12.15 29.2 12.86 29.51Q13.56 29.81 15.71 30.28Q18.26 30.82 19.36 31.28Q20.46 31.74 21.1 32.35Q21.74 32.96 22.08 33.8Q22.42 34.65 22.42 35.76ZM24.4 40.86V23.15H38.32V26.02H28.1V30.47H37.56V33.33H28.1V38H38.84V40.86ZM53.33 40.86 51.76 36.34H45.01L43.44 40.86H39.73L46.19 23.15H50.56L57 40.86ZM48.38 25.88 48.3 26.16Q48.18 26.61 48 27.19Q47.82 27.76 45.84 33.55H50.93L49.18 28.46L48.64 26.75Z'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+Mono:wght@400;500;600&family=Noto+Sans:wght@400;500;600&display=swap">
+<style>
+  /* Lenguaje visual de seabuilds.com: papel blanco, tinta #161D26, retícula hairline,
+     mono para titulares y etiquetas, naranja AWS y azul AWS como acentos. */
+  :root{
+    --ink:#161D26; --paper:#FFFFFF; --grid:#DEDEE3; --rule:rgba(22,29,38,.14);
+    --orange:#FF9900; --blue:#42B4FF; --sea:#FF462E;
+    --muted:#69727E; --ok:#0B7A4B; --bad:#C4340B;
+    --mono:"Noto Sans Mono",ui-monospace,Menlo,monospace;
+    --sans:"Noto Sans",system-ui,-apple-system,sans-serif;
+    --u:80px;
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--sans);font-size:16px;line-height:1.55}
+  a{color:inherit}
+  p{margin:0}
+  h1,h2,h3{font-family:var(--mono);font-weight:400;margin:0;text-wrap:balance}
+
+  /* ---------- Cabecera ---------- */
+  .top{border-bottom:1px solid var(--grid);position:sticky;top:0;background:var(--paper);z-index:10}
+  .top-in{max-width:1240px;margin:0 auto;padding:14px 28px;display:flex;align-items:center;gap:14px}
+  .brand{display:flex;align-items:center;gap:10px;text-decoration:none}
+  .brand svg{width:26px;height:26px;display:block}
+  .brand b{font-family:var(--mono);font-weight:500;font-size:15px;letter-spacing:-.02em}
+  .top nav{margin-left:auto;display:flex;gap:22px;font-family:var(--mono);font-size:13px;text-transform:uppercase;letter-spacing:.08em}
+  .top nav a{text-decoration:none;color:var(--muted);padding:4px 0;border-bottom:2px solid transparent}
+  .top nav a:hover{color:var(--ink)}
+  .top nav a.on{color:var(--ink);border-color:var(--sea)}
+
+  /* ---------- Héroe ---------- */
+  .hero{max-width:1240px;margin:0 auto;padding:48px 28px 40px;display:grid;grid-template-columns:1fr 300px;gap:40px;align-items:end;
+        border-bottom:1px solid var(--grid)}
+  .kicker{font-family:var(--mono);font-size:12px;text-transform:uppercase;letter-spacing:.14em;color:var(--muted);margin-bottom:14px}
+  .hero h1{font-size:clamp(30px,4.4vw,52px);line-height:1.04;letter-spacing:-.03em}
+  .hero h1 em{font-style:normal;color:var(--sea)}
+  .hero p{margin-top:16px;max-width:46ch;color:var(--muted);font-size:15px}
+  .stat{border:1px solid var(--grid);padding:16px 18px}
+  .stat .n{font-family:var(--mono);font-size:34px;line-height:1;letter-spacing:-.03em}
+  .stat .l{font-family:var(--mono);font-size:11px;text-transform:uppercase;letter-spacing:.1em;color:var(--muted);margin-top:8px}
+
+  /* ---------- Cuerpo ---------- */
+  .wrap{max-width:1240px;margin:0 auto;display:grid;grid-template-columns:minmax(0,1fr) 400px}
+  .col{padding:40px 28px}
+  .col+.col{border-left:1px solid var(--grid)}
+
+  .block{margin-bottom:36px}
+  .num{font-family:var(--mono);font-size:11px;letter-spacing:.14em;color:var(--muted);display:block;margin-bottom:8px}
+  label.f{display:block;font-family:var(--mono);font-size:12px;text-transform:uppercase;letter-spacing:.1em;color:var(--muted);margin-bottom:8px}
+  input[type=text],textarea{width:100%;font:inherit;padding:12px 14px;border:1px solid var(--ink);border-radius:0;background:#fff;color:var(--ink)}
+  textarea{resize:vertical;min-height:132px;line-height:1.5}
+  input[type=text]:focus,textarea:focus{outline:3px solid var(--blue);outline-offset:1px;border-color:transparent}
+  input::placeholder,textarea::placeholder{color:#9AA2AE}
+
+  .clubs{display:grid;grid-template-columns:repeat(3,1fr);border-top:1px solid var(--grid);border-left:1px solid var(--grid)}
+  .club{display:flex;align-items:center;gap:10px;padding:14px 14px;border-right:1px solid var(--grid);border-bottom:1px solid var(--grid);
+        cursor:pointer;font-size:14px;background:#fff;transition:background .12s}
+  .club:hover{background:#FAFAFA}
+  .club:has(input:checked){background:#FFF8EC}
+  .club:has(input:checked) .dot{background:var(--orange);border-color:var(--orange)}
+  .club input{position:absolute;opacity:0;pointer-events:none}
+  .dot{width:9px;height:9px;border:1px solid var(--ink);flex:0 0 auto}
+  .club.todos{border-right:1px solid var(--grid);font-family:var(--mono);font-size:12px;text-transform:uppercase;letter-spacing:.08em}
+
+  .actions{display:flex;align-items:center;gap:20px;flex-wrap:wrap;margin-top:4px}
+  button.cta{font-family:var(--mono);font-size:13px;text-transform:uppercase;letter-spacing:.1em;background:var(--ink);color:#fff;
+    border:1px solid var(--ink);padding:14px 26px;cursor:pointer;display:inline-flex;align-items:center;gap:10px}
+  button.cta:hover{background:var(--orange);border-color:var(--orange);color:var(--ink)}
+  button.cta:disabled{opacity:.45;cursor:progress}
+  .urg{display:flex;align-items:center;gap:9px;font-size:14px;cursor:pointer;color:var(--muted)}
+  .urg input{accent-color:var(--sea);width:16px;height:16px;margin:0}
+
+  h2.sec{font-family:var(--mono);font-size:12px;text-transform:uppercase;letter-spacing:.14em;color:var(--muted);
+    padding-bottom:10px;border-bottom:1px solid var(--grid);margin-bottom:0}
+
+  table{width:100%;border-collapse:collapse;font-size:14px}
+  td{padding:11px 0;border-bottom:1px solid var(--grid);vertical-align:top}
+  td.r{text-align:right;font-family:var(--mono);font-size:12px;white-space:nowrap}
+  .pill{display:inline-block;font-family:var(--mono);font-size:11px;text-transform:uppercase;letter-spacing:.08em;padding:2px 7px;border:1px solid currentColor}
+  .pill.ok{color:var(--ok)} .pill.bad{color:var(--bad)}
+  .muted{color:var(--muted);font-size:14px}
+
+  .hist{border-top:1px solid var(--grid)}
+  .item{padding:16px 0;border-bottom:1px solid var(--grid);display:grid;gap:6px}
+  .item .t{font-weight:600;font-size:15px}
+  .item .m{font-family:var(--mono);font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted)}
+  .item .b{color:var(--muted);font-size:14px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+
+  .toast{position:fixed;left:50%;bottom:0;transform:translate(-50%,120%);background:var(--ink);color:#fff;
+    font-family:var(--mono);font-size:13px;padding:14px 22px;transition:transform .22s ease;z-index:50}
+  .toast.show{transform:translate(-50%,-24px)}
+
+  footer{border-top:1px solid var(--grid);padding:26px 28px;max-width:1240px;margin:0 auto;
+    display:flex;gap:16px;flex-wrap:wrap;justify-content:space-between;font-family:var(--mono);font-size:11px;
+    text-transform:uppercase;letter-spacing:.1em;color:var(--muted)}
+
+  @media (max-width:1000px){
+    .hero{grid-template-columns:1fr;gap:24px;padding:34px 22px}
+    .wrap{grid-template-columns:1fr}
+    .col+.col{border-left:0;border-top:1px solid var(--grid)}
+    .col{padding:30px 22px}
+    .clubs{grid-template-columns:1fr 1fr}
+    .top nav{display:none}
+  }
+</style>
+</head>
+<body>
+
+<div class="top">
+  <div class="top-in">
+    <a class="brand" href="/">
+      <svg viewBox="0 0 64 64" aria-label="SEA"><rect width="64" height="64" rx="8" fill="#FF462E"/><path fill="#FFFFFF" d="M22.42 35.76Q22.42 38.36 20.49 39.74Q18.56 41.11 14.83 41.11Q11.42 41.11 9.49 39.91Q7.55 38.7 7 36.25L10.58 35.66Q10.95 37.07 12 37.7Q13.06 38.33 14.93 38.33Q18.81 38.33 18.81 35.97Q18.81 35.22 18.37 34.73Q17.92 34.24 17.11 33.91Q16.3 33.58 14 33.12Q12.02 32.65 11.24 32.37Q10.46 32.09 9.83 31.7Q9.2 31.32 8.76 30.78Q8.32 30.24 8.07 29.51Q7.83 28.78 7.83 27.84Q7.83 25.44 9.63 24.16Q11.44 22.89 14.88 22.89Q18.17 22.89 19.83 23.92Q21.48 24.95 21.96 27.32L18.36 27.81Q18.09 26.67 17.24 26.09Q16.39 25.51 14.81 25.51Q11.44 25.51 11.44 27.63Q11.44 28.32 11.8 28.76Q12.15 29.2 12.86 29.51Q13.56 29.81 15.71 30.28Q18.26 30.82 19.36 31.28Q20.46 31.74 21.1 32.35Q21.74 32.96 22.08 33.8Q22.42 34.65 22.42 35.76ZM24.4 40.86V23.15H38.32V26.02H28.1V30.47H37.56V33.33H28.1V38H38.84V40.86ZM53.33 40.86 51.76 36.34H45.01L43.44 40.86H39.73L46.19 23.15H50.56L57 40.86ZM48.38 25.88 48.3 26.16Q48.18 26.61 48 27.19Q47.82 27.76 45.84 33.55H50.93L49.18 28.46L48.64 26.75Z"/></svg>
+      <b>SEA · Hub</b>
+    </a>
+    <nav>
+      <a href="/" class="on">Avisos</a>
+      <a href="http://localhost:8080" target="_blank" rel="noopener">Abrir chat ↗</a>
+      <a href="#historial">Historial</a>
+    </nav>
+  </div>
+</div>
+
+<section class="hero">
+  <div>
+    <div class="kicker">Hackathon AWS × SEA · Comunicación entre clubs</div>
+    <h1>Un aviso.<br><em>Todos los clubs.</em></h1>
+    <p>Escribe una vez y llega al room de cada club en el mismo instante, con acuse de entrega room a room y archivo de todo lo publicado.</p>
+  </div>
+  <div class="stat">
+    <div class="n" id="stat-n">—</div>
+    <div class="l">rooms alcanzados<br>en el último aviso</div>
+  </div>
+</section>
+
+<main class="wrap">
+  <div class="col">
+    <form id="form">
+      <div class="block">
+        <span class="num">01</span>
+        <label class="f" for="titulo">Título del aviso</label>
+        <input type="text" id="titulo" maxlength="120" required placeholder="Fiesta de Navidad SEA">
+      </div>
+
+      <div class="block">
+        <span class="num">02</span>
+        <label class="f" for="cuerpo">Mensaje</label>
+        <textarea id="cuerpo" required placeholder="Viernes 20 dic, 21:00, sala 3. Traed algo para compartir: la organización pone la bebida."></textarea>
+      </div>
+
+      <div class="block">
+        <span class="num">03</span>
+        <label class="f">Destinatarios</label>
+        <div class="clubs" id="clubs"><div class="club todos">cargando…</div></div>
+      </div>
+
+      <div class="actions">
+        <button type="submit" class="cta" id="enviar">Publicar aviso</button>
+        <label class="urg"><input type="checkbox" id="urgente"> marcar como urgente</label>
+      </div>
+    </form>
+  </div>
+
+  <div class="col">
+    <div class="block">
+      <h2 class="sec">Entrega</h2>
+      <div id="entrega"><p class="muted" style="padding:16px 0">Aún no has publicado nada.</p></div>
+    </div>
+    <div class="block" id="historial">
+      <h2 class="sec">Últimos avisos</h2>
+      <div class="hist" id="hist"><p class="muted" style="padding:16px 0">Sin avisos todavía.</p></div>
+    </div>
+  </div>
+</main>
+
+<footer>
+  <span>AWS Student Builder Group at UC3M × SEA</span>
+  <span>Matrix local · sin federación · 2026</span>
+</footer>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const $ = (s) => document.querySelector(s);
+const esc = (s) => String(s).replace(/[&<>]/g, (c) => ({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+
+async function cargarClubs() {
+  const res = await fetch('/api/clubs');
+  const { clubs } = await res.json();
+  $('#clubs').innerHTML =
+    `<label class="club todos"><input type="checkbox" class="todos-cb" checked><span class="dot"></span>Todos</label>` +
+    clubs.map(c => `<label class="club"><input type="checkbox" class="club-cb" value="${c.key}" checked><span class="dot"></span>${c.name}</label>`).join('');
+  const box = $('#clubs');
+  box.querySelector('.todos-cb').addEventListener('change', (e) => {
+    box.querySelectorAll('.club-cb').forEach(cb => { cb.checked = e.target.checked; });
+  });
+  box.querySelectorAll('.club-cb').forEach(cb => cb.addEventListener('change', () => {
+    const todos = [...box.querySelectorAll('.club-cb')];
+    box.querySelector('.todos-cb').checked = todos.every(c => c.checked);
+  }));
+}
+
+function toast(msg, bad) {
+  const t = $('#toast');
+  t.textContent = msg;
+  t.style.background = bad ? '#C4340B' : '#161D26';
+  t.classList.add('show');
+  clearTimeout(t._h);
+  t._h = setTimeout(() => t.classList.remove('show'), 2600);
+}
+
+async function cargarHistorial() {
+  const res = await fetch('/api/avisos');
+  const { avisos } = await res.json();
+  $('#hist').innerHTML = avisos.length ? avisos.map(a => `
+    <div class="item">
+      <div class="t">${a.urgente ? '🚨 ' : ''}${esc(a.titulo)}</div>
+      <div class="b">${esc(a.cuerpo)}</div>
+      <div class="m">${new Date(a.ts * 1000).toLocaleString('es-ES', {hour:'2-digit', minute:'2-digit'})} · ${a.ok}/${a.total} rooms</div>
+    </div>`).join('') : '<p class="muted" style="padding:16px 0">Sin avisos todavía.</p>';
+}
+
+$('#form').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const clubs = [...document.querySelectorAll('.club-cb')].filter(cb => cb.checked).map(cb => cb.value);
+  if (!clubs.length) return toast('Elige al menos un club', true);
+  const btn = $('#enviar');
+  btn.disabled = true;
+  const original = btn.textContent;
+  btn.textContent = 'Publicando…';
+  try {
+    const res = await fetch('/api/avisos', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        titulo: $('#titulo').value.trim(),
+        cuerpo: $('#cuerpo').value.trim(),
+        clubs,
+        urgente: $('#urgente').checked,
+      }),
+    });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error || 'error');
+    $('#entrega').innerHTML = `<table><tbody>` + data.entregas.map(e => `
+      <tr>
+        <td>${esc(e.name)}</td>
+        <td class="r"><span class="pill ${e.ok ? 'ok' : 'bad'}">${e.ok ? 'entregado' : 'error'}</span></td>
+      </tr>`).join('') + `</tbody></table>`;
+    $('#stat-n').textContent = `${data.ok}/${data.total}`;
+    toast(`${data.ok}/${data.total} rooms en ${Math.round(performance.now() - t0)} ms`);
+    $('#titulo').value = '';
+    $('#cuerpo').value = '';
+    $('#urgente').checked = false;
+    cargarHistorial();
+  } catch (err) {
+    toast('Error: ' + err.message, true);
+  } finally {
+    btn.disabled = false;
+    btn.textContent = original;
+  }
+  var t0;
+});
+
+var t0;
+$('#form').addEventListener('submit', () => { t0 = performance.now(); }, true);
+
+cargarClubs().catch(() => toast('No se pudieron cargar los clubs', true));
+cargarHistorial().catch(() => {});
+</script>
+</body>
+</html>

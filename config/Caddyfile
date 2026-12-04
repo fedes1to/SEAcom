@@ -1,0 +1,26 @@
+:80 {
+	# Log de las peticiones Matrix, útil para el demo en directo.
+	log {
+		output stdout
+		format console
+	}
+
+	# Todo lo que es Matrix va al homeserver.
+	handle /_matrix/* {
+		reverse_proxy tuwunel:8008
+	}
+
+	# Endpoints de admin/compatibilidad (por si se usan desde scripts).
+	handle /_synapse/* {
+		reverse_proxy tuwunel:8008
+	}
+
+	handle /_tuwunel/* {
+		reverse_proxy tuwunel:8008
+	}
+
+	# El resto es la app de Element.
+	handle {
+		reverse_proxy element:80
+	}
+}
